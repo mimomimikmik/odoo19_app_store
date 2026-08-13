@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>    
+    <!-- ================================================================ -->
+    <!-- TAMBAH PAGE BARU: "Access & Restriction" untuk Project / Manager -->
+    <!-- ================================================================ -->
+    <record id="view_task_form2_inherit_access" model="ir.ui.view">
+        <field name="name">project.task.form.inherit.access</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            
+            <!-- Tambahkan page baru di dalam notebook, SEBELUM atau SESUDAH page extra_info -->
+            <xpath expr="//notebook" position="inside">
+                
+                <!-- PAGE BARU: 🔒 Access & Stage Restriction -->
+                <page name="access_restriction" 
+                      string="🔒 Access and Restriction" 
+                      groups="project.group_project_manager">
+                    
+                    <!-- Access Restrictions (Visibility) -->
+                    <group string="🔒 Access Restrictions (Visibility)" 
+                           name="group_task_access">
+                        <field name="access_limited_users" widget="many2many_tags"
+                               help="Select users who can access this task"/>
+                        <div class="text-muted small">
+                            <i class="fa fa-info-circle"/> 
+                            Users listed here can view this task. Others will NOT see it.
+                        </div>
+                    </group>
+                    
+                    <separator/>
+                    
+                </page>
+                
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>

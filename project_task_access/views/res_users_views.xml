@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_inherit_project_task_access" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.project.task.access</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <!-- Di Odoo 19, gunakan page preferences -->
+            <xpath expr="//page[@name='preferences']" position="inside">
+                <group name="other_preferences" position="inside">
+                    <group string="Project &amp; Task Access" name="group_project_task_access">
+                        <field name="view_limited_projects_tasks"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

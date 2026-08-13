@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_task_form2_inherit" model="ir.ui.view">
+        <field name="name">project.task.form.inherit</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">        
+            <!-- ========================================================= -->
+            <!-- SECTION 2: STAGE MOVEMENT RESTRICTION (INDEPENDEN)        -->
+            <!-- ========================================================= -->
+            <xpath expr="//page[@name='extra_info']" position="inside">
+                <group string="🔀 Stage Movement Restriction" name="group_stage_restriction">
+                    <field name="restrict_stage_movement"/>
+                    <field name="allowed_stage_movers" 
+                           widget="many2many_tags"
+                           invisible="not restrict_stage_movement"
+                           help="Users who can MOVE this task between stages. Leave empty to restrict all users."/>
+                    <div class="text-muted small" invisible="not restrict_stage_movement">
+                        <i class="fa fa-info-circle"/> Users listed here can MOVE this task.
+                        Others will see this task but cannot change its stage.
+                    </div>
+                    <field name="stage_restriction_reason" 
+                           readonly="1"
+                           class="alert alert-info"
+                           invisible="not stage_restriction_reason"
+                           nolabel="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

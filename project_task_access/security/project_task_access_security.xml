@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================ -->
+    <!-- NONAKTIFKAN RECORD RULES BAWAAN (SET active=False)            -->
+    <!-- ============================================================ -->
+
+    <!-- PROJECT RECORD RULES -->
+    <record id="project.project_comp_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.project_public_members_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.project_project_manager_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.project_project_rule_portal" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- TASK RECORD RULES -->
+    <record id="project.ir_rule_private_task" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.task_visibility_rule_project_user" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.task_comp_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.task_visibility_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.project_manager_all_project_tasks_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.project_task_rule_portal" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- BURNDOWN CHART RECORD RULES -->
+    <record id="project.burndown_chart_project_user_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.burndown_chart_project_manager_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- TASKS ANALYSIS RECORD RULES -->
+    <record id="project.report_project_task_user_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="project.report_project_task_manager_rule" model="ir.rule">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- RECORD RULES BARU UNTUK AKSES TERBATAS                        -->
+    <!-- ============================================================ -->
+
+    <!-- Record rule untuk membatasi akses project -->
+    <record id="project_task_access_project_rule" model="ir.rule">
+        <field name="name">Project Access Limited</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="domain_force">[
+            '|',
+            ('access_limited_users', '=', False),
+            ('access_limited_users', 'in', [user.id])
+        ]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="global" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Record rule untuk membatasi akses task -->
+    <record id="project_task_access_task_rule" model="ir.rule">
+        <field name="name">Task Access Limited</field>
+        <field name="model_id" ref="project.model_project_task"/>
+        <field name="domain_force">[
+            '|',
+            ('access_limited_users', '=', False),
+            ('access_limited_users', 'in', [user.id])
+        ]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="global" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

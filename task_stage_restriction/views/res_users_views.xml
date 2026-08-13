@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_inherit_task_stage" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.task.stage</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='preferences']" position="inside">
+                <group name="other_preferences" position="inside">
+                    <group string="🌍 Global Stage Restriction" name="group_task_stage_restriction">
+                        <field name="restrict_task_stage"/>
+                        <div class="text-muted small">
+                            <i class="fa fa-info-circle"/> If enabled, this user cannot move ANY task between stages.
+                            This overrides task-specific settings.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

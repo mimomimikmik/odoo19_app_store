@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_task_form2_inherit" model="ir.ui.view">
+        <field name="name">project.task.form.inherit</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <!-- Di Odoo 19, page untuk extra info adalah 'extra_info' -->
+            <xpath expr="//page[@name='extra_info']" position="inside">
+                <group string="🔒 Access Restrictions (Visibility)" name="group_task_access">
+                    <field name="access_limited_users" widget="many2many_tags"
+                           help="Select users who can access this task"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<!-- ================================================================ -->
+    <!-- TAMBAH PAGE BARU: "Access & Restriction" untuk Project / Manager -->
+    <!-- ================================================================ -->
+    <record id="view_task_form2_inherit_stage_move" model="ir.ui.view">
+        <field name="name">project.task.form.inherit.stage.restrict_move</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            
+            <!-- Tambahkan page baru di dalam notebook, SEBELUM atau SESUDAH page extra_info -->
+            <xpath expr="//page[@name='access_restriction']" position="inside">
+            	<!-- Stage Movement Restriction -->
+                <group string="🔀 Stage Movement Restriction" 
+                       name="group_stage_restriction">
+                    <field name="restrict_stage_movement"/>
+                    <field name="allowed_stage_movers" 
+                           widget="many2many_tags"
+                           invisible="not restrict_stage_movement"
+                           help="Users who can MOVE this task between stages. Leave empty to restrict all users."/>
+                    <div class="text-muted small" invisible="not restrict_stage_movement">
+                        <i class="fa fa-info-circle"/> 
+                        Users listed here can MOVE this task. Others will see this task but cannot change its stage.
+                    </div>
+                    <field name="stage_restriction_reason" 
+                           readonly="1"
+                           class="alert alert-info"
+                           invisible="not stage_restriction_reason"
+                           nolabel="1"/>
+                </group>
+                
+                <separator/>
+                
+                <!-- Stage Restriction Status (Info saja) -->
+                <group string="📊 Stage Restriction Status" 
+                       name="group_stage_restrict_info">
+                    <field name="stage_restricted" invisible="1"/>
+                    <div invisible="not stage_restricted" class="alert alert-warning mt-2">
+                        <i class="fa fa-warning"/> 
+                        <strong>⛔ Stage Movement Restricted</strong><br/>
+                        <span>You are NOT allowed to move this task to another stage.</span>
+                        <field name="stage_restriction_reason" nolabel="1" class="mt-1 text-muted"/>
+                    </div>
+                    <div invisible="stage_restricted" class="alert alert-success mt-2">
+                        <i class="fa fa-check-circle"/> 
+                        <strong>✅ Stage Movement Allowed</strong><br/>
+                        <span>You are allowed to move this task between stages.</span>
+                    </div>
+                </group>
+            </xpath>
+            
+        </field>
+    </record>
+
+    <!-- Extend task kanban view -->
+    <record id="view_task_kanban_inherit_stage_restrict" model="ir.ui.view">
+        <field name="name">project.task.kanban.inherit.stage.restrict</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="on_create" add=",task_stage_restriction"/>
+            </xpath>
+            <xpath expr="//field[@name='stage_id']" position="after">
+                <field name="stage_restricted" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
