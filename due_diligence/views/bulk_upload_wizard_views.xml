@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         BULK UPLOAD WIZARD - DENGAN DRAG & DROP
+    ============================================================ -->
+    <record id="view_bulk_upload_wizard_form" model="ir.ui.view">
+        <field name="name">bulk.upload.wizard.form</field>
+        <field name="model">bulk.upload.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <!-- Pilihan Upload Method -->
+                    <group>
+                        <field name="upload_method" widget="radio"/>
+                    </group>
+
+                    <!-- ZIP Method -->
+                    <div invisible="upload_method != 'zip'">
+                        <div class="alert alert-warning">
+                            <span class="fa fa-exclamation-triangle"/>
+                            <strong>Important:</strong>
+                            <ul>
+                                <li>File dalam ZIP akan diberikan ke customer sesuai <strong>urutan</strong>.</li>
+                                <li>Urutan customer = urutan file dalam ZIP.</li>
+                                <li>Jumlah file harus sama dengan jumlah customer.</li>
+                                <li>Gunakan nama file yang jelas agar tidak tertukar.</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <span class="fa fa-info-circle"/>
+                            <strong>Bulk Upload Instructions:</strong>
+                            <ul>
+                                <li>Upload multiple documents in a <strong>ZIP file</strong>.</li>
+                                <li>Each file in the ZIP will be assigned to one customer in order.</li>
+                                <li>File names will be used as document filenames.</li>
+                                <li>Maximum ZIP file size: <strong>250 MB</strong>.</li>
+                                <li>Documents will be <strong>auto-submitted</strong> if enabled.</li>
+                            </ul>
+                        </div>
+
+                        <group>
+                            <field name="document_files" filename="filename" widget="binary"/>
+                            <field name="filename" invisible="1"/>
+                        </group>
+                    </div>
+
+                    <!-- Multiple Files Method (Drag & Drop) - Tanpa widget custom -->
+                    <div invisible="upload_method != 'multiple'">
+                        <div class="alert alert-info">
+                            <span class="fa fa-info-circle"/>
+                            <strong>Multiple Files Upload Instructions:</strong>
+                            <ul>
+                                <li>Upload files one by one using the file upload button below.</li>
+                                <li>Each file will be assigned to one customer in order.</li>
+                                <li>Number of files must match number of customers.</li>
+                                <li>You can customize document details per file.</li>
+                                <li>You can also <strong>drag &amp; drop</strong> files from your computer.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Upload button untuk menambah file -->
+                        <div style="margin: 10px 0;">
+                            <button class="btn btn-primary" id="add_file_btn" type="button">
+                                <span class="fa fa-plus"/> Add File
+                            </button>
+                            <span style="margin-left: 10px; font-size: 12px; color: #6c757d;">
+                                Or drag &amp; drop files into the list below
+                            </span>
+                        </div>
+
+                        <!-- List of uploaded files dengan widget binary bawaan -->
+                        <field name="file_ids" nolabel="1" class="drag-drop-list">
+                            <list editable="bottom" create="true">
+                                <field name="sequence" widget="handle"/>
+                                <field name="filename" readonly="1" 
+                                       attrs="{'required': [('file_data', '!=', False)]}"/>
+                                <field name="file_data" filename="filename" widget="binary" 
+                                       attrs="{'required': [('filename', '!=', False)]}"/>
+                                <field name="file_size_display" readonly="1"/>
+                                <field name="document_number" placeholder="Document #"/>
+                                <field name="issue_date" placeholder="Issue Date"/>
+                                <field name="expiry_date" placeholder="Expiry Date"/>
+                                <field name="issued_by" placeholder="Issued By" optional="hide"/>
+                                <field name="notes" placeholder="Notes" optional="hide"/>
+                            </list>
+                        </field>
+
+                        <!-- Summary -->
+                        <group string="File Summary" style="margin-top: 12px;">
+                            <field name="total_files"/>
+                            <field name="uploaded_count"/>
+                        </group>
+                    </div>
+
+                    <!-- Common Fields -->
+                    <group>
+                        <field name="partner_ids" widget="many2many_tags" placeholder="Select customers..."/>
+                        <field name="document_type_id" options="{'no_create': True}"/>
+                        <field name="is_required"/>
+                        <field name="auto_submit"/>
+                    </group>
+
+                    <group string="Document Details (Optional)">
+                        <field name="document_number"/>
+                        <field name="issue_date"/>
+                        <field name="expiry_date"/>
+                        <field name="issued_by"/>
+                        <field name="notes"/>
+                    </group>
+
+                    <group string="Summary">
+                        <field name="total_customers"/>
+                        <field name="total_documents"/>
+                    </group>
+
+                    <footer>
+                        <button name="action_upload"
+                                string="Upload Documents"
+                                type="object"
+                                class="btn-primary"/>
+                        <button name="action_upload_individual"
+                                string="Upload Individual"
+                                type="object"
+                                class="btn-secondary"/>
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         BULK UPLOAD INDIVIDUAL WIZARD
+    ============================================================ -->
+    <record id="view_bulk_upload_individual_wizard_form" model="ir.ui.view">
+        <field name="name">bulk.upload.individual.wizard.form</field>
+        <field name="model">bulk.upload.individual.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="alert alert-info">
+                        <span class="fa fa-info-circle"/>
+                        <!-- Upload individual documents for each customer. -->
+                        <strong>Individual Upload Instructions:</strong>
+                        <ul>
+                            <li>Upload documents one by one for each customer.</li>
+                            <li>You can upload different files for each customer.</li>
+                            <li>Documents will be <strong>auto-submitted</strong> if enabled.</li>
+                            <li>Customers with status <strong>"Not Started"</strong> will be automatically moved to <strong>"In Progress"</strong>.</li>
+                        </ul>
+                    </div>
+                    <group>
+                        <field name="partner_ids" widget="many2many_tags"/>
+                        <field name="document_type_id" options="{'no_create': True}"/>
+                        <field name="is_required"/>
+                        <field name="auto_submit"/>
+                    </group>
+                    <group string="Default Values (Optional)">
+                        <field name="document_number"/>
+                        <field name="issue_date"/>
+                        <field name="expiry_date"/>
+                        <field name="issued_by"/>
+                        <field name="notes"/>
+                    </group>
+                    <group string="Documents">
+                        <field name="document_line_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="partner_id"/>
+                                <field name="partner_name"/>
+                                <field name="document_file" filename="filename" widget="binary"/>
+                                <field name="filename"/>
+                                <field name="document_number"/>
+                                <field name="issue_date"/>
+                                <field name="expiry_date"/>
+                                <field name="issued_by"/>
+                                <field name="notes"/>
+                            </list>
+                        </field>
+                    </group>
+                    <footer>
+                        <button name="action_upload"
+                                string="Upload All"
+                                type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         BULK VERIFY WIZARD
+    ============================================================ -->
+    <record id="view_bulk_verify_wizard_form" model="ir.ui.view">
+        <field name="name">bulk.verify.wizard.form</field>
+        <field name="model">bulk.verify.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="alert alert-info">
+                        <span class="fa fa-info-circle"/>
+                        <!-- Verify multiple documents at once. -->
+                        <strong>Bulk Verify Instructions:</strong>
+                        <ul>
+                            <li>Only documents with status <strong>"Submitted"</strong> can be verified.</li>
+                            <li>Documents with status <strong>Draft, Rejected, Expired, or Verified</strong> will be <strong>skipped</strong>.</li>
+                            <li>If all required documents are verified, customer status will auto-update to <strong>"Completed"</strong>.</li>
+                            <li>Only users with <strong>Manager</strong> role can verify documents.</li>
+                        </ul>
+                    </div>
+                    <div class="alert alert-warning">
+                        <span class="fa fa-exclamation-triangle"/>
+                        <strong>Important:</strong> Verified documents cannot be undone. Please double-check before verifying.
+                    </div>
+                    <group>
+                        <field name="document_ids" widget="many2many_tags" placeholder="Select documents..."/>
+                        <field name="set_verified_date"/>
+                        <field name="verification_notes"/>
+                    </group>
+                    <group string="Summary">
+                        <field name="total_documents"/>
+                        <field name="verified_count"/>
+                    </group>
+                    <footer>
+                        <button name="action_verify"
+                                string="Verify Documents"
+                                type="object"
+                                class="btn-success"/>
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         BULK REJECT WIZARD
+    ============================================================ -->
+    <record id="view_bulk_reject_wizard_form" model="ir.ui.view">
+        <field name="name">bulk.reject.wizard.form</field>
+        <field name="model">bulk.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="alert alert-danger">
+                        <span class="fa fa-exclamation-triangle"/>
+                        <!-- Reject multiple documents at once. -->
+                        <strong>⚠️ Bulk Reject Documents</strong>
+                    </div>
+                    <div class="alert alert-info">
+                        <span class="fa fa-info-circle"/>
+                        <strong>Bulk Reject Instructions:</strong>
+                        <ul>
+                            <li>Documents with status <strong>Draft, Submitted, Rejected, Expired</strong> can be rejected.</li>
+                            <li>Documents with status <strong>Verified</strong> <strong>CANNOT</strong> be rejected directly.</li>
+                            <li>To reject a verified document, first <strong>Reset to Draft</strong>, then reject.</li>
+                            <li>Only users with <strong>Manager</strong> role can reject documents.</li>
+                        </ul>
+                    </div>
+                    <div class="alert alert-warning">
+                        <span class="fa fa-exclamation-triangle"/>
+                        <strong>Note:</strong> Rejecting a document will:
+                        <ul>
+                            <li>Change document status to <strong>"Rejected"</strong></li>
+                            <li>Set customer status to <strong>"Rejected"</strong></li>
+                            <li>Customer will need to re-upload the document</li>
+                        </ul>
+                    </div>
+                    <group>
+                        <field name="document_ids" widget="many2many_tags" placeholder="Select documents..."/>
+                        <field name="rejection_reason" placeholder="Enter rejection reason..."/>
+                    </group>
+                    <group string="Summary">
+                        <field name="total_documents"/>
+                    </group>
+                    <footer>
+                        <button name="action_reject"
+                                string="Reject Documents"
+                                type="object"
+                                class="btn-danger"/>
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         ACTIONS
+    ============================================================ -->
+    <record id="action_bulk_upload_wizard" model="ir.actions.act_window">
+        <field name="name">Bulk Upload Documents</field>
+        <field name="res_model">bulk.upload.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Upload documents in bulk for multiple customers
+            </p>
+        </field>
+    </record>
+
+    <record id="action_bulk_verify_wizard" model="ir.actions.act_window">
+        <field name="name">Bulk Verify Documents</field>
+        <field name="res_model">bulk.verify.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Verify multiple documents at once
+            </p>
+        </field>
+    </record>
+
+    <record id="action_bulk_reject_wizard" model="ir.actions.act_window">
+        <field name="name">Bulk Reject Documents</field>
+        <field name="res_model">bulk.reject.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Reject multiple documents at once
+            </p>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         MENU
+    ============================================================ -->
+    <menuitem id="menu_bulk_upload"
+              name="Bulk Upload"
+              parent="menu_due_diligence_root"
+              sequence="15"
+              action="action_bulk_upload_wizard"
+              groups="due_diligence.group_due_diligence_user"/>
+
+    <menuitem id="menu_bulk_verify"
+              name="Bulk Verify"
+              parent="menu_due_diligence_root"
+              sequence="16"
+              action="action_bulk_verify_wizard"
+              groups="due_diligence.group_due_diligence_manager"/>
+
+    <menuitem id="menu_bulk_reject"
+              name="Bulk Reject"
+              parent="menu_due_diligence_root"
+              sequence="17"
+              action="action_bulk_reject_wizard"
+              groups="due_diligence.group_due_diligence_manager"/>
+</odoo>

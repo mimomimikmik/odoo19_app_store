@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- list View -->
+    <record id="view_due_diligence_expiry_alert_list" model="ir.ui.view">
+        <field name="name">due.diligence.expiry.alert.list</field>
+        <field name="model">due.diligence.expiry.alert</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_expired == True"
+                  decoration-warning="is_expiring_soon == True"
+                  decoration-success="expiry_status == 'valid'">
+                <field name="document_id"/>
+                <field name="partner_id"/>
+                <field name="document_type_id"/>
+                <field name="expiry_date"/>
+                <field name="days_until_expiry"/>
+                <field name="expiry_status" widget="badge"/>
+                <field name="alert_sent" widget="boolean_toggle"/>
+                <field name="reminder_sent" widget="boolean_toggle"/>
+                <button name="action_send_alert"
+                        string="Send Alert"
+                        type="object"
+                        class="btn-warning btn-sm"
+                        invisible="alert_sent == True or is_expired == True"/>
+                <button name="action_send_reminder"
+                        string="Send Reminder"
+                        type="object"
+                        class="btn-info btn-sm"
+                        invisible="reminder_sent == True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_due_diligence_expiry_alert_form" model="ir.ui.view">
+        <field name="name">due.diligence.expiry.alert.form</field>
+        <field name="model">due.diligence.expiry.alert</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_send_alert"
+                            string="Send Alert"
+                            type="object"
+                            class="btn-warning"
+                            invisible="alert_sent == True or is_expired == True"/>
+                    <button name="action_send_reminder"
+                            string="Send Reminder"
+                            type="object"
+                            class="btn-info"
+                            invisible="reminder_sent == True"/>
+                    <field name="expiry_status" widget="badge"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="document_id"/>
+                            <span class="o_stat_info">
+                                <span class="badge badge-danger" invisible="not is_expired">
+                                    ⚠️ EXPIRED
+                                </span>
+                                <span class="badge badge-warning" invisible="not is_expiring_soon">
+                                    ⏳ EXPIRING SOON
+                                </span>
+                                <span class="badge badge-success" invisible="is_expired or is_expiring_soon">
+                                    ✅ VALID
+                                </span>
+                            </span>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="document_type_id"/>
+                        </group>
+                        <group>
+                            <field name="expiry_date"/>
+                            <field name="days_until_expiry"/>
+                            <field name="alert_days_before"/>
+                        </group>
+                    </group>
+                    <group string="Alert Status">
+                        <field name="alert_sent"/>
+                        <field name="reminder_sent"/>
+                        <field name="last_alert_date"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_due_diligence_expiry_alert" model="ir.actions.act_window">
+        <field name="name">Expiry Alerts</field>
+        <field name="res_model">due.diligence.expiry.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Monitor document expiry dates and send alerts
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_due_diligence_expiry_alert"
+              name="Expiry Alerts"
+              parent="menu_due_diligence_root"
+              sequence="40"
+              action="action_due_diligence_expiry_alert"
+              groups="due_diligence.group_due_diligence_manager"/>
+</odoo>

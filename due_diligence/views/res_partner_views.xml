@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_due_diligence_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.due.diligence.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="due_diligence" string="Due Diligence">
+                    <group>
+                        <field name="due_diligence_status" widget="badge"
+                               decoration-success="due_diligence_status == 'completed'"
+                               decoration-warning="due_diligence_status == 'in_progress'"
+                               decoration-danger="due_diligence_status == 'rejected'"/>
+                        <field name="due_diligence_completed"/>
+                        <field name="due_diligence_date" readonly="not due_diligence_completed"/>
+                        <field name="due_diligence_user_id" readonly="not due_diligence_completed"/>
+                        <field name="required_document_count"/>
+                        <field name="verified_document_count"/>
+                    </group>
+                    
+                    <group>
+                        <field name="due_diligence_notes"/>
+                        <button name="action_start_due_diligence" 
+                                string="Start Process" 
+                                type="object"
+                                class="btn-primary"
+                                invisible="due_diligence_status not in ['not_started', 'rejected']"/>
+
+                        <!-- Complete Process - HANYA MANAGER -->
+                        <button name="action_complete_due_diligence"
+                                string="Complete Process"
+                                type="object"
+                                class="btn-success"
+                                invisible="due_diligence_status != 'in_progress'"
+                                groups="due_diligence.group_due_diligence_manager"/>
+
+                        <!-- Reject - HANYA MANAGER -->
+                        <button name="action_reject_due_diligence"
+                                string="Reject"
+                                type="object"
+                                class="btn-danger"
+                                invisible="due_diligence_status not in ['in_progress', 'completed']"
+                                groups="due_diligence.group_due_diligence_manager"/>
+
+                        <!-- Reset - HANYA MANAGER -->
+                        <button name="action_reset_due_diligence"
+                                string="Reset"
+                                type="object"
+                                class="btn-warning"
+                                groups="due_diligence.group_due_diligence_manager"/>
+                    </group>
+
+                    <group string="Documents">
+                        <field name="due_diligence_document_ids" 
+                               context="{'default_partner_id': id, 'default_is_required': True}"
+                               nolabel="1">
+                            <list editable="bottom" decoration-success="verified=='True'">
+                                <field name="document_type_id" width="150"/>
+                                <field name="name" width="120"/>
+                                <field name="document_number" width="120"/>
+                                <field name="document_file" filename="filename" widget="binary" width="120"/>
+                                <field name="is_required" readonly="1" width="60"/>
+                                <!-- <field name="verified" widget="boolean_toggle" readonly="1"/> -->
+                                <field name="state" widget="badge" width="100"
+                                       decoration-success="state == 'verified'"
+                                       decoration-warning="state == 'submitted'"
+                                       decoration-danger="state == 'rejected'"/>
+                                <field name="expiry_date" width="100"/>
+                                <field name="verified_date" width="100"/>
+                                <!-- ✅ TOMBOL VIEW - untuk semua user -->
+                                <button name="open_document_form"
+                                        string="View"
+                                        type="object"
+                                        class="btn-info btn-sm"
+                                        width="60"/>
+                                <!-- Tombol Submit langsung di tree view -->
+                                <button name="action_submit"
+                                        string="Submit"
+                                        type="object"
+                                        class="btn-success btn-sm"
+                                        invisible="state != 'draft'"
+                                        context="{'form_view_ref': 'due_diligence.view_due_diligence_document_form'}"
+                                        width="70"/>
+                                <!-- Tombol Reset -->
+                                <button name="action_reset_to_draft"
+                                        string="Reset"
+                                        type="object"
+                                        class="btn-warning btn-sm"
+                                        invisible="state in ('draft', 'verified')"
+                                        width="70"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_due_diligence_partner_tree" model="ir.ui.view">
+        <field name="name">res.partner.due.diligence.tree</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='complete_name']" position="after">
+                <field name="due_diligence_status" widget="badge"
+                       decoration-success="due_diligence_status == 'completed'"
+                       decoration-warning="due_diligence_status == 'in_progress'"
+                       decoration-danger="due_diligence_status == 'rejected'"/>
+                <field name="due_diligence_completed"/>
+                <field name="due_diligence_date"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- TREE VIEW -->
+    <record id="view_due_diligence_document_version_tree" model="ir.ui.view">
+        <field name="name">due.diligence.document.version.tree</field>
+        <field name="model">due.diligence.document.version</field>
+        <field name="arch" type="xml">
+            <list decoration-success="is_active == True"
+                  decoration-warning="is_archived == True">
+                <field name="version_display"/>
+                <field name="version_number"/>
+                <field name="uploaded_by"/>
+                <field name="uploaded_date"/>
+                <field name="file_size_display"/>
+                <field name="version_note"/>
+                <field name="is_active" widget="boolean_toggle"/>
+                <field name="is_archived" widget="boolean_toggle" groups="due_diligence.group_due_diligence_manager"/>
+                <button name="action_download_file"
+                        string="Download"
+                        type="object"
+                        class="btn-primary btn-sm"/>
+                <button name="action_restore_version"
+                        string="Restore"
+                        type="object"
+                        class="btn-success btn-sm"
+                        invisible="is_active == True"
+                        groups="due_diligence.group_due_diligence_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_due_diligence_document_version_form" model="ir.ui.view">
+        <field name="name">due.diligence.document.version.form</field>
+        <field name="model">due.diligence.document.version</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_download_file"
+                            string="Download"
+                            type="object"
+                            class="btn-primary"/>
+                    <button name="action_restore_version"
+                            string="Restore This Version"
+                            type="object"
+                            class="btn-success"
+                            invisible="is_active == True"
+                            groups="due_diligence.group_due_diligence_manager"/>
+                    <field name="is_active" invisible="1"/>
+                    <field name="is_archived" invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="version_display"/>
+                            <span class="o_stat_info">
+                                <span class="badge" style="background-color: #28a745; color: white;" 
+                                      invisible="not is_active">Active</span>
+                                <span class="badge" style="background-color: #6c757d; color: white;" 
+                                      invisible="not is_archived">Archived</span>
+                            </span>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="document_id"/>
+                            <field name="partner_id"/>
+                            <field name="document_type_id"/>
+                            <field name="version_number"/>
+                            <field name="uploaded_by"/>
+                            <field name="uploaded_date"/>
+                            <field name="file_size_display"/>
+                        </group>
+                        <group>
+                            <field name="name"/>
+                            <field name="document_number"/>
+                            <field name="issue_date"/>
+                            <field name="expiry_date"/>
+                            <field name="issued_by"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="document_file" filename="filename" widget="binary"/>
+                        <field name="filename"/>
+                    </group>
+                    <group string="Notes">
+                        <field name="version_note" nolabel="1"/>
+                        <field name="description" nolabel="1"/>
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_due_diligence_document_version" model="ir.actions.act_window">
+        <field name="name">Document Versions</field>
+        <field name="res_model">due.diligence.document.version</field>
+        <field name="view_mode">list,form</field>
+        <field name="views" eval="[(False, 'list'), (False, 'form')]"/>  <!-- ✅ TAMBAHKAN -->
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                View document version history
+            </p>
+        </field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_due_diligence_document_version"
+              name="Document Versions"
+              parent="menu_due_diligence_document"
+              sequence="20"
+              action="action_due_diligence_document_version"
+              groups="due_diligence.group_due_diligence_manager"/>
+</odoo>

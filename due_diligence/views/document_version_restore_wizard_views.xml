@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_document_version_restore_wizard_form" model="ir.ui.view">
+        <field name="name">document.version.restore.wizard.form</field>
+        <field name="model">document.version.restore.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="alert alert-warning">
+                        <span class="fa fa-exclamation-triangle"/>
+                        You are about to restore version <strong><field name="version_display"/></strong>
+                        of document <strong><field name="document_id"/></strong>
+                    </div>
+                    <group>
+                        <field name="document_id" invisible="1"/>
+                        <field name="version_id"/>
+                        <field name="version_number" readonly="1"/>
+                        <field name="version_display" readonly="1"/>
+                        <field name="restore_reason" placeholder="Why are you restoring this version?"/>
+                        <field name="note" placeholder="Additional notes"/>
+                    </group>
+                    <footer>
+                        <button name="action_restore"
+                                string="Restore Version"
+                                type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

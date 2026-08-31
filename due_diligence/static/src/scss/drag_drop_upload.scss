@@ -1,0 +1,65 @@
+.drag-drop-upload {
+    margin-bottom: 16px;
+    
+    .drop-zone {
+        border: 2px dashed #ced4da;
+        border-radius: 8px;
+        padding: 30px 20px;
+        text-align: center;
+        background: #f8f9fa;
+        min-height: 120px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        
+        &:hover {
+            border-color: #714B67;
+            background-color: #f8f4f8;
+        }
+        
+        &.drag-over {
+            border-color: #714B67;
+            background-color: #f0e8f0;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #714B67;
+            display: block;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        &:hover .upload-icon {
+            transform: translateY(-5px);
+        }
+        
+        .upload-text {
+            font-size: 16px;
+            color: #6c757d;
+            margin: 0;
+            
+            strong {
+                color: #495057;
+            }
+        }
+        
+        .upload-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 5px 0 0 0;
+        }
+    }
+    
+    .upload-info {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 12px;
+        color: #6c757d;
+        
+        .fa-info-circle {
+            margin-right: 4px;
+            color: #714B67;
+        }
+    }
+}

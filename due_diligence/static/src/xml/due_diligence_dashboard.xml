@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="due_diligence.Dashboard" owl="1">
+        <div class="due_diligence_dashboard">
+            <div t-if="state.loading" class="dashboard_loading">
+                <i class="fa fa-spinner fa-spin fa-3x"/>
+                <p>Loading Dashboard...</p>
+            </div>
+
+            <div t-else="" class="dashboard_content">
+                <!-- HEADER -->
+                <div class="dashboard_header">
+                    <div class="header_left">
+                        <h1>Due Diligence Dashboard</h1>
+                        <div class="header_filters">
+                            <div class="filter_group">
+                                <label>Filter:</label>
+                                <select t-model="state.filterType" t-on-change="onFilterTypeChange">
+                                    <option value="all">All Dates</option>
+                                    <option value="document_created">Document Created</option>
+                                    <option value="document_verified">Document Verified</option>
+                                    <option value="expired">Expiry Date</option>
+                                </select>
+                            </div>
+                            <div class="filter_group">
+                                <label>From:</label>
+                                <input type="date" t-model="state.dateFrom" t-on-change="onDateChange"/>
+                            </div>
+                            <div class="filter_group">
+                                <label>To:</label>
+                                <input type="date" t-model="state.dateTo" t-on-change="onDateChange"/>
+                            </div>
+                            <div class="filter_group search_box">
+                                <i class="fa fa-search"/>
+                                <input type="text" placeholder="Search..." t-model="state.searchQuery" t-on-input="onSearch"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard_actions">
+                        <button class="btn btn-secondary" t-on-click="refreshData"><i class="fa fa-refresh"/> Refresh</button>
+                        <button class="btn btn-primary" t-on-click="openPartners"><i class="fa fa-users"/> Customers</button>
+                        <button class="btn btn-success" t-on-click="openDocuments"><i class="fa fa-file"/> Documents</button>
+                    </div>
+                </div>
+
+                <!-- KPI CARDS -->
+                <div class="dashboard_kpi">
+                    <div class="kpi_card card-purple">
+                        <div class="kpi_icon"><i class="fa fa-users"/></div>
+                        <div class="kpi_content">
+                            <div class="kpi_value"><t t-esc="state.total_partners"/></div>
+                            <div class="kpi_label">Total Customers</div>
+                            <div class="kpi_change"><span class="change_label"><t t-esc="state.completed_count"/> Completed</span></div>
+                        </div>
+                    </div>
+                    <div class="kpi_card card-green">
+                        <div class="kpi_icon"><i class="fa fa-check-circle"/></div>
+                        <div class="kpi_content">
+                            <div class="kpi_value"><t t-esc="state.completion_rate"/>%</div>
+                            <div class="kpi_label">Completion Rate</div>
+                            <div class="kpi_change"><span class="change_label"><t t-esc="state.completed_count"/> / <t t-esc="state.total_partners"/></span></div>
+                        </div>
+                    </div>
+                    <div class="kpi_card card-blue">
+                        <div class="kpi_icon"><i class="fa fa-file-check"/></div>
+                        <div class="kpi_content">
+                            <div class="kpi_value"><t t-esc="state.verification_rate"/>%</div>
+                            <div class="kpi_label">Verification Rate</div>
+                            <div class="kpi_change"><span class="change_label"><t t-esc="state.verified_documents"/> / <t t-esc="state.total_documents"/></span></div>
+                        </div>
+                    </div>
+                    <div class="kpi_card card-red">
+                        <div class="kpi_icon"><i class="fa fa-exclamation-triangle"/></div>
+                        <div class="kpi_content">
+                            <div class="kpi_value"><t t-esc="state.expired_documents"/></div>
+                            <div class="kpi_label">Expired Documents</div>
+                            <div class="kpi_change"><span class="change_label">Need attention</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW 1 -->
+                <div class="dashboard_charts">
+                    <div class="chart_card">
+                        <div class="chart_header"><h4>Customer Due Diligence Status</h4></div>
+                        <div class="chart_body"><canvas id="partner_status_chart" style="width:100%;height:220px;"></canvas></div>
+                    </div>
+                    <div class="chart_card">
+                        <div class="chart_header"><h4>Document Status Summary</h4></div>
+                        <div class="chart_body"><canvas id="document_status_chart" style="width:100%;height:220px;"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW 2 -->
+                <div class="dashboard_charts">
+                    <div class="chart_card">
+                        <div class="chart_header"><h4>Monthly Document Activity</h4></div>
+                        <div class="chart_body"><canvas id="document_trend_chart" style="width:100%;height:220px;"></canvas></div>
+                    </div>
+                    <div class="chart_card">
+                        <div class="chart_header"><h4>Document Expiry Status</h4></div>
+                        <div class="chart_body"><canvas id="expiry_status_chart" style="width:100%;height:220px;"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- RECENT ACTIVITIES -->
+                <div class="section_title">Recent Activities</div>
+                <div class="dashboard_recent">
+                    <div class="recent_body">
+                        <table class="table" t-if="state.recent_activities.length > 0">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Document</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Expiry</th>
+                                    <th>Verified By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.recent_activities" t-as="activity" t-key="activity_index">
+                                    <td><t t-esc="activity.partner_name"/></td>
+                                    <td><t t-esc="activity.document_name"/></td>
+                                    <td>
+                                        <span t-attf-class="badge {{ activity.state == 'verified' ? 'badge-success' : activity.state == 'submitted' ? 'badge-warning' : activity.state == 'rejected' ? 'badge-danger' : 'badge-secondary' }}">
+                                            <t t-esc="activity.state"/>
+                                        </span>
+                                    </td>
+                                    <td><t t-esc="activity.date"/></td>
+                                    <td><t t-esc="activity.expiry_date"/></td>
+                                    <td><t t-esc="activity.verified_by"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-else="" class="text-center text-muted" style="padding: 20px;">No recent activities</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

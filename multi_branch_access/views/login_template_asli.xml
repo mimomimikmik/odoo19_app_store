@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pendekatan: Tambahkan field di dalam form login -->
+    <template id="multi_branch_access.login_field" inherit_id="web.login" name="Add Site Code Field">
+        
+        <!-- Coba dengan expr yang paling sederhana -->
+        <xpath expr="//form" position="inside">
+            <div class="mb-3 field-site_code" style="order: 10;">
+                <label for="site_code" class="form-label">Kode Site</label>
+                <input type="text" 
+                       name="site_code" 
+                       id="site_code" 
+                       class="form-control" 
+                       placeholder="Masukkan Kode Site (contoh: 211)"
+                       t-att-value="site_code or ''"
+                       required="required"
+                       autocomplete="off"
+                       style="text-transform: uppercase; letter-spacing: 2px; font-weight: bold;"/>
+                <div class="form-text text-muted small mt-1">
+                    <i class="fa fa-info-circle"></i> 
+                    Masukkan Kode Site yang telah diberikan oleh administrator.
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

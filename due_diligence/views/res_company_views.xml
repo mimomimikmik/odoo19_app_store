@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ACTION untuk membuka Settings langsung ke Due Diligence -->
+    <record id="action_due_diligence_settings" model="ir.actions.act_window">
+        <field name="name">Due Diligence Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'due_diligence'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure Due Diligence settings
+            </p>
+        </field>
+    </record>
+
+    <!-- MENU Settings di Due Diligence Root -->
+    <menuitem id="menu_due_diligence_settings"
+              name="Settings"
+              parent="menu_due_diligence_root"
+              sequence="99"
+              action="action_due_diligence_settings"
+              groups="due_diligence.group_due_diligence_manager"/>
+
+    <!-- View Settings - Tetap seperti sebelumnya -->
+    <record id="view_due_diligence_res_config_settings" model="ir.ui.view">
+        <field name="name">res.config.settings.due.diligence</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <!-- ✅ TAMBAHKAN groups agar manager bisa lihat -->
+            <xpath expr="//app[@name='general_settings']//block[@name='contacts_setting_container']" position="before">
+                <block title="Due Diligence" name="due_diligence_setting_container" groups="base.group_system,due_diligence.group_due_diligence_manager">
+                    <setting id="due_diligence_enable_setting" string="Due Diligence Management" help="Enable document verification workflow for customers">
+                        <div class="content-group">
+                            <div class="mt16">
+                                <label for="due_diligence_enabled" string="Enable Due Diligence" class="col-3 col-lg-3 o_light_label"/>
+                                <field name="due_diligence_enabled" class="oe_inline"/>
+                            </div>
+                            <div class="mt16" invisible="not due_diligence_enabled">
+                                <label for="invoice_restriction_enabled" string="Restrict Invoice Creation" class="col-3 col-lg-3 o_light_label"/>
+                                <field name="invoice_restriction_enabled" class="oe_inline"/>
+                                <span class="fa fa-lg fa-check-circle text-success" 
+                                      groups="base.group_no_one"
+                                      invisible="not invoice_restriction_enabled"
+                                      title="Invoice restriction is enabled"/>
+                            </div>
+                            <div class="mt16" invisible="not due_diligence_enabled">
+                                <button name="action_open_document_types" 
+                                        string="Manage Document Types" 
+                                        type="object" 
+                                        class="btn-link"
+                                        icon="oi-arrow-right"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_due_diligence_company_form" model="ir.ui.view">
+        <field name="name">res.company.due.diligence.form</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="due_diligence" string="Due Diligence">
+                    <group string="Document Types">
+                        <field name="due_diligence_document_ids" 
+                               context="{'default_company_id': id}">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name"/>
+                                <field name="is_required"/>
+                                <field name="country_ids" widget="many2many_tags"/>
+                                <field name="active"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Configuration">
+                        <field name="invoice_restriction_enabled"/>
+                        <field name="due_diligence_enabled" invisible="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

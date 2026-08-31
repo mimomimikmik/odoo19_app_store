@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_due_diligence_dashboard_form" model="ir.ui.view">
+        <field name="name">due_diligence.dashboard.form</field>
+        <field name="model">due.diligence.dashboard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="o_dashboard_container">
+                        <widget name="due_diligence_dashboard"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_due_diligence_dashboard" model="ir.actions.act_window">
+        <field name="name">Due Diligence Dashboard</field>
+        <field name="res_model">due.diligence.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Monitor due diligence status and document verification
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_due_diligence_root"
+              name="Due Diligence"
+              sequence="80"
+              web_icon="due_diligence,static/description/icon.png"
+              groups="due_diligence.group_due_diligence_user"/>
+
+    <menuitem id="menu_due_diligence_dashboard"
+              name="Dashboard"
+              parent="menu_due_diligence_root"
+              sequence="5"
+              action="action_due_diligence_dashboard"
+              groups="due_diligence.group_due_diligence_manager"/>
+</odoo>

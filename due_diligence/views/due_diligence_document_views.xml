@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_due_diligence_document_list" model="ir.ui.view">
+        <field name="name">due.diligence.document.list</field>
+        <field name="model">due.diligence.document</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'verified'"
+                  decoration-warning="state == 'submitted'"
+                  decoration-danger="state in ['rejected', 'expired']"
+                  decoration-info="state == 'draft'">
+                <field name="partner_id"/>
+                <field name="document_type_id"/>
+                <field name="name"/>
+                <field name="document_number"/>
+                <field name="submitted_date" optional="show"/>
+                <field name="verified" widget="boolean_toggle"/>
+                <field name="state" widget="badge"/>
+                <field name="expiry_date"/>
+                <field name="verified_date"/>
+                <field name="verified_user_id"/>
+                <field name="category_id" optional="show"/>
+
+                <!-- ✅ TOMBOL VIEW - untuk semua user -->
+                <button name="open_document_form"
+                        string="View"
+                        type="object"
+                        class="btn-info btn-sm"/>
+
+                <!-- Tombol Submit di list View  - User bisa -->
+                <button name="action_submit"
+                        string="Submit"
+                        type="object"
+                        class="btn-success btn-sm"
+                        invisible="state != 'draft'"/>
+
+                <!-- Tombol History - User bisa -->
+                <button name="action_view_history"
+                        string="History"
+                        type="object"
+                        class="btn-info btn-sm"
+                        invisible="version_count == 0"/>
+
+                <!-- ✅ NEW: Tombol Send Verification Reminder - Khusus untuk submitted -->
+                <button name="action_send_verification_reminder"
+                        string="Remind Verificator"
+                        type="object"
+                        class="btn-warning btn-sm"
+                        invisible="state != 'submitted'"/>
+
+                <!-- Tombol Reset - HANYA MANAGER -->
+                <button name="action_reset_to_draft"
+                        string="Reset"
+                        type="object"
+                        class="btn-warning btn-sm"
+                        invisible="state in ('draft', 'verified')"
+                        groups="due_diligence.group_due_diligence_manager"/>
+
+            </list>
+        </field>
+    </record>
+
+    <record id="view_due_diligence_document_form" model="ir.ui.view">
+        <field name="name">due.diligence.document.form</field>
+        <field name="model">due.diligence.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!-- SUBMIT - SEMUA USER BISA -->
+                    <button name="action_submit"
+                            string="Submit"
+                            type="object"
+                            class="btn-success"
+                            invisible="state != 'draft'"/>
+
+                    <!-- UPLOAD NEW VERSION - SEMUA USER BISA -->
+                    <button name="action_upload_new_version"
+                            string="Upload New Version"
+                            type="object"
+                            class="btn-warning"
+                            invisible="state == 'draft'"/>
+
+                    <!-- VIEW HISTORY - SEMUA USER BISA -->
+                    <button name="action_view_history"
+                            string="View History"
+                            type="object"
+                            class="btn-info"
+                            invisible="version_count == 0"/>
+
+                    <!-- VERIFY - HANYA MANAGER -->
+                    <button name="action_verify"
+                            string="Verify"
+                            type="object"
+                            class="btn-primary"
+                            groups="due_diligence.group_due_diligence_manager"
+                            invisible="state != 'submitted'"/>
+
+                    <!-- REJECT - HANYA MANAGER -->
+                    <button name="action_reject"
+                            string="Reject"
+                            type="object"
+                            class="btn-danger"
+                            groups="due_diligence.group_due_diligence_manager"
+                            invisible="state not in ('draft', 'submitted', 'verified')"/>
+
+                    <!-- RESET - HANYA MANAGER -->
+                    <button name="action_reset_to_draft"
+                            string="Reset"
+                            type="object"
+                            groups="due_diligence.group_due_diligence_manager"
+                            invisible="state in ('draft', 'verified')"/>
+
+                    <!-- SEND REMINDER - SEMUA USER BISA -->
+                    <button name="action_send_reminder"
+                            string="Send Reminder"
+                            type="object"
+                            class="btn-info"
+                            invisible="state not in ('draft', 'submitted')"/>
+
+                    <!-- ✅ NEW: Send Verification Reminder - Khusus untuk submitted (Template 3 - Normal) -->
+                    <button name="action_send_verification_reminder"
+                            string="Remind Verificator"
+                            type="object"
+                            class="btn-warning"
+                            invisible="state != 'submitted'"/>
+
+                    <button name="action_send_portal_link"
+                            string="Send Portal Link"
+                            type="object"
+                            class="btn-info"
+                            groups="due_diligence.group_due_diligence_manager"/>
+                            
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,verified"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                            <span class="o_stat_info">
+                                <span class="badge" style="background-color: #17a2b8;">
+                                    v<field name="version_number"/>
+                                </span>
+                                <span class="badge badge-info" 
+                                      invisible="version_count == 0">
+                                    <field name="version_count"/> versions
+                                </span>
+                            </span>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="document_type_id"/>
+                            <field name="document_number"/>
+                            <field name="is_required"/>
+                        </group>
+                        <group>
+                            <field name="issue_date"/>
+                            <field name="expiry_date"/>
+                            <field name="issued_by"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="document_file" filename="filename" widget="binary"/>
+                        <field name="filename"/>
+                    </group>
+                    <group string="Verification" invisible="state == 'draft'">
+                        <field name="verified" widget="boolean_toggle" readonly="1"/>
+                        <field name="submitted_date" invisible="state not in ('submitted', 'verified')"/>
+                        <field name="verified_date"/>
+                        <field name="verified_user_id"/>
+                        <field name="rejection_reason"/>
+                    </group>
+                    <group string="Additional Information">
+                        <field name="description" nolabel="1"/>
+                        <field name="notes" nolabel="1"/>
+                        <field name="category_id" readonly="1"/>
+                    </group>
+
+                    <!-- Tab Versions - SEMUA USER BISA LIHAT -->
+                    <notebook>
+                        <page name="versions" string="Versions" invisible="version_count == 0">
+                            <field name="version_ids" nolabel="1">
+                                <list decoration-success="is_active == True">
+                                    <field name="version_display"/>
+                                    <field name="uploaded_by"/>
+                                    <field name="uploaded_date"/>
+                                    <field name="file_size_display"/>
+                                    <field name="version_note"/>
+                                    <field name="is_active" widget="boolean_toggle" readonly="1"/>
+
+                                    <!-- DOWNLOAD - SEMUA USER BISA -->
+                                    <button name="action_download_file"
+                                            string="Download"
+                                            type="object"
+                                            class="btn-primary btn-sm"/>
+
+                                    <!-- RESTORE - HANYA MANAGER -->
+                                    <button name="action_restore_version"
+                                            string="Restore"
+                                            type="object"
+                                            class="btn-success btn-sm"
+                                            invisible="is_active == True"
+                                            groups="due_diligence.group_due_diligence_manager"/>
+                                </list>
+                            </field>
+                        </page>
+                        <!-- ✅ EXPIRY ALERT TAB - Hanya untuk Manager -->
+                        <page name="expiry_alerts" string="Expiry Alerts" invisible="expiry_alert_count == 0" groups="due_diligence.group_due_diligence_manager">
+                            <group>
+                                <field name="expiry_status_display" nolabel="1" style="font-size: 16px; font-weight: bold;"/>
+                                <button name="action_create_expiry_alert"
+                                        string="Create Expiry Alert"
+                                        type="object"
+                                        class="btn-primary"
+                                        invisible="expiry_date == False or expiry_alert_count > 0"/>
+                                <button name="action_view_expiry_alerts"
+                                        string="View Alerts"
+                                        type="object"
+                                        class="btn-info"
+                                        invisible="expiry_alert_count == 0"/>
+                            </group>
+                            <field name="expiry_alert_ids" nolabel="1">
+                                <list decoration-danger="is_expired == True"
+                                      decoration-warning="is_expiring_soon == True">
+                                    <field name="expiry_date"/>
+                                    <field name="days_until_expiry"/>
+                                    <field name="expiry_status" widget="badge"/>
+                                    <field name="alert_sent" widget="boolean_toggle"/>
+                                    <field name="reminder_sent" widget="boolean_toggle"/>
+                                    <button name="action_send_alert"
+                                            string="Send Alert"
+                                            type="object"
+                                            class="btn-warning btn-sm"
+                                            invisible="alert_sent == True or is_expired == True"/>
+                                    <button name="action_send_reminder"
+                                            string="Send Reminder"
+                                            type="object"
+                                            class="btn-info btn-sm"
+                                            invisible="reminder_sent == True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- ✅ TAMBAHKAN INI: Chatter untuk message history -->
+                <chatter/>
+
+            </form>
+        </field>
+    </record>
+
+    <record id="action_due_diligence_document" model="ir.actions.act_window">
+        <field name="name">Due Diligence Documents</field>
+        <field name="res_model">due.diligence.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage customer documents for due diligence verification
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_due_diligence_document"
+              name="Due Diligence Documents"
+              parent="account.menu_finance_receivables"
+              sequence="50"
+              action="action_due_diligence_document"
+              groups="account.group_account_invoice"/>
+</odoo>

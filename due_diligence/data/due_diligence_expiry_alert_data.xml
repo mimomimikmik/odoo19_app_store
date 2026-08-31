@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Template: Expiry Alert -->
+        <record id="mail_template_expiry_alert" model="mail.template">
+            <field name="name">Document Expiry Alert</field>
+            <field name="model_id" ref="model_due_diligence_expiry_alert"/>
+            <field name="email_from">{{ object.env.user.email_formatted or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email or '' }}</field>
+            <field name="partner_to" eval="False"/>
+            <field name="use_default_to" eval="True"/>
+            <field name="subject">⚠️ Document Expiry Alert: {{ object.document_id.name or 'n/a' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: 'Segoe UI', Verdana, Arial, sans-serif; color: #2c3e50;">
+                    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 20px; background-color: #f4f6f8; width: 100%; border-collapse:separate;">
+                        <tr>
+                            <td align="center">
+                                <table border="0" cellpadding="0" cellspacing="0" width="600" style="background-color: #ffffff; border-collapse:separate; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden;">
+                                    <!-- HEADER -->
+                                    <tr>
+                                        <td align="center" style="background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); padding: 30px 40px;">
+                                            <table width="100%" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td align="left" style="color: #FFFFFF; font-size: 22px; font-weight: 600; letter-spacing: 0.5px;">
+                                                        ⚠️ Document Expiry Alert
+                                                    </td>
+                                                    <td align="right">
+                                                        <img alt="Odoo" src="/web/static/img/logo_inverse_white_206px.png" style="height: 32px; object-fit: contain;"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <!-- BODY -->
+                                    <tr>
+                                        <td style="padding: 32px 40px;">
+                                            <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6;">
+                                                Dear <strong>{{ object.partner_id.name or '' }}</strong>,
+                                            </p>
+                                            <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6;">
+                                                Your document <strong>"{{ object.document_id.name or '' }}"</strong> is about to expire!
+                                            </p>
+                                            <table style="width: 100%; border-collapse: collapse; margin: 0 0 20px 0; border-radius: 8px; overflow: hidden;">
+                                                <tr style="background-color: #f8f9fa;">
+                                                    <td style="padding: 10px 16px; font-weight: 600; width: 40%; border-bottom: 1px solid #e9ecef;">Document Name</td>
+                                                    <td style="padding: 10px 16px; border-bottom: 1px solid #e9ecef;"><strong>{{ object.document_id.name or '' }}</strong></td>
+                                                </tr>
+                                                <tr style="background-color: #ffffff;">
+                                                    <td style="padding: 10px 16px; font-weight: 600; border-bottom: 1px solid #e9ecef;">Document Type</td>
+                                                    <td style="padding: 10px 16px; border-bottom: 1px solid #e9ecef;">{{ object.document_type_id.name or '' }}</td>
+                                                </tr>
+                                                <tr style="background-color: #f8f9fa;">
+                                                    <td style="padding: 10px 16px; font-weight: 600; border-bottom: 1px solid #e9ecef;">Expiry Date</td>
+                                                    <td style="padding: 10px 16px; font-weight: bold; color: #dc3545;">{{ object.expiry_date or 'Not set' }}</td>
+                                                </tr>
+                                                <tr style="background-color: #ffffff;">
+                                                    <td style="padding: 10px 16px; font-weight: 600; border-bottom: 1px solid #e9ecef;">Days Until Expiry</td>
+                                                    <td style="padding: 10px 16px;">
+                                                        <span style="background-color: #ffc107; color: #212529; padding: 2px 12px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                                                            {{ object.days_until_expiry or 0 }} days
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <div style="background-color: #f8d7da; border-left: 4px solid #dc3545; padding: 14px 18px; margin: 0 0 20px 0; border-radius: 4px;">
+                                                <p style="margin: 0; font-size: 14px;">
+                                                    <strong>🚨 Action Required:</strong><br/>
+                                                    Please <strong>renew your document</strong> by uploading a new version as soon as possible to maintain compliance.
+                                                </p>
+                                            </div>
+                                            <p style="margin: 0 0 8px 0; font-size: 15px; line-height: 1.6;">
+                                                Do not hesitate to contact us if you have any questions.
+                                            </p>
+                                            <hr style="border: none; border-top: 1px solid #e9ecef; margin: 24px 0 16px 0;"/>
+                                            <p style="margin: 0; font-size: 12px; color: #6c757d;">
+                                                This is an automated alert from the Due Diligence System.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- Template: Expiry Reminder -->
+        <record id="mail_template_expiry_reminder" model="mail.template">
+            <field name="name">Document Expiry Reminder</field>
+            <field name="model_id" ref="model_due_diligence_expiry_alert"/>
+            <field name="email_from">{{ object.env.user.email_formatted or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email or '' }}</field>
+            <field name="partner_to" eval="False"/>
+            <field name="use_default_to" eval="True"/>
+            <field name="subject">⏰ Document Expiry Reminder: {{ object.document_id.name or 'n/a' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: 'Segoe UI', Verdana, Arial, sans-serif; color: #2c3e50;">
+                    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 20px; background-color: #f4f6f8; width: 100%; border-collapse:separate;">
+                        <tr>
+                            <td align="center">
+                                <table border="0" cellpadding="0" cellspacing="0" width="600" style="background-color: #ffffff; border-collapse:separate; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden;">
+                                    <!-- HEADER -->
+                                    <tr>
+                                        <td align="center" style="background: linear-gradient(135deg, #fd7e14 0%, #ffc107 100%); padding: 30px 40px;">
+                                            <table width="100%" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td align="left" style="color: #FFFFFF; font-size: 22px; font-weight: 600; letter-spacing: 0.5px;">
+                                                        ⏰ Document Expiry Reminder
+                                                    </td>
+                                                    <td align="right">
+                                                        <img alt="Odoo" src="/web/static/img/logo_inverse_white_206px.png" style="height: 32px; object-fit: contain;"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <!-- BODY -->
+                                    <tr>
+                                        <td style="padding: 32px 40px;">
+                                            <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6;">
+                                                Dear <strong>{{ object.partner_id.name or '' }}</strong>,
+                                            </p>
+                                            <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6;">
+                                                This is a friendly reminder that your document <strong>"{{ object.document_id.name or '' }}"</strong> is expiring soon.
+                                            </p>
+                                            <table style="width: 100%; border-collapse: collapse; margin: 0 0 20px 0; border-radius: 8px; overflow: hidden;">
+                                                <tr style="background-color: #f8f9fa;">
+                                                    <td style="padding: 10px 16px; font-weight: 600; width: 40%; border-bottom: 1px solid #e9ecef;">Document Name</td>
+                                                    <td style="padding: 10px 16px; border-bottom: 1px solid #e9ecef;"><strong>{{ object.document_id.name or '' }}</strong></td>
+                                                </tr>
+                                                <tr style="background-color: #ffffff;">
+                                                    <td style="padding: 10px 16px; font-weight: 600; border-bottom: 1px solid #e9ecef;">Expiry Date</td>
+                                                    <td style="padding: 10px 16px; font-weight: bold; color: #dc3545;">{{ object.expiry_date or 'Not set' }}</td>
+                                                </tr>
+                                                <tr style="background-color: #f8f9fa;">
+                                                    <td style="padding: 10px 16px; font-weight: 600; border-bottom: 1px solid #e9ecef;">Days Until Expiry</td>
+                                                    <td style="padding: 10px 16px;">
+                                                        <span style="background-color: #ffc107; color: #212529; padding: 2px 12px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                                                            {{ object.days_until_expiry or 0 }} days
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 14px 18px; margin: 0 0 20px 0; border-radius: 4px;">
+                                                <p style="margin: 0; font-size: 14px;">
+                                                    <strong>⏰ Reminder:</strong><br/>
+                                                    Please <strong>renew your document</strong> to avoid any disruption in service.
+                                                </p>
+                                            </div>
+                                            <p style="margin: 0 0 8px 0; font-size: 15px; line-height: 1.6;">
+                                                Do not hesitate to contact us if you have any questions.
+                                            </p>
+                                            <hr style="border: none; border-top: 1px solid #e9ecef; margin: 24px 0 16px 0;"/>
+                                            <p style="margin: 0; font-size: 12px; color: #6c757d;">
+                                                This is an automated reminder from the Due Diligence System.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- ✅ CRON JOB - Odoo 19 Compatible -->
+        <record id="ir_cron_check_expiry_alerts" model="ir.cron">
+            <field name="name">Due Diligence: Check Expiry Alerts</field>
+            <field name="model_id" ref="model_due_diligence_document"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_check_expiry_alerts()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>

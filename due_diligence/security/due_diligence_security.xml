@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Groups -->
+        <record id="group_due_diligence_user" model="res.groups">
+            <field name="name">Due Diligence / User</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="group_due_diligence_manager" model="res.groups">
+            <field name="name">Due Diligence / Manager</field>
+            <field name="implied_ids" eval="[(4, ref('group_due_diligence_user'))]"/>
+        </record>
+
+        <!-- Record Rules untuk Dokumen -->
+        <!-- User hanya bisa melihat dan mengedit dokumen sendiri -->
+        <record id="due_diligence_document_user_rule" model="ir.rule">
+            <field name="name">Due Diligence: User can edit own documents</field>
+            <field name="model_id" ref="model_due_diligence_document"/>
+            <field name="groups" eval="[(4, ref('group_due_diligence_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Manager bisa mengakses semua dokumen -->
+        <record id="due_diligence_document_manager_rule" model="ir.rule">
+            <field name="name">Due Diligence: Manager access all documents</field>
+            <field name="model_id" ref="model_due_diligence_document"/>
+            <field name="groups" eval="[(4, ref('group_due_diligence_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Record Rules untuk User - Bisa update partner -->
+        <record id="due_diligence_partner_user_rule" model="ir.rule">
+            <field name="name">Due Diligence: User can update partner</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="groups" eval="[(4, ref('group_due_diligence_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="due_diligence_document_version_user_rule" model="ir.rule">
+            <field name="name">Due Diligence: User can access own document versions</field>
+            <field name="model_id" ref="model_due_diligence_document_version"/>
+            <field name="groups" eval="[(4, ref('group_due_diligence_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <!-- User bisa akses semua version dari dokumen yang dia akses -->
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="due_diligence_document_version_manager_rule" model="ir.rule">
+            <field name="name">Due Diligence: Manager access all versions</field>
+            <field name="model_id" ref="model_due_diligence_document_version"/>
+            <field name="groups" eval="[(4, ref('group_due_diligence_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Portal user access to document types -->
+        <record id="due_diligence_document_type_portal_rule" model="ir.rule">
+            <field name="name">Document Type: Portal User Access</field>
+            <field name="model_id" ref="model_due_diligence_document_type"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="global" eval="True"/>
+        </record>
+
+        <!-- Portal user can submit their own documents -->
+        <record id="due_diligence_document_portal_submit_rule" model="ir.rule">
+            <field name="name">Document: Portal User Can Submit</field>
+            <field name="model_id" ref="model_due_diligence_document"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="perm_write" eval="True"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('partner_id','=',user.partner_id.id)]</field>
+        </record>
+    </data>
+</odoo>

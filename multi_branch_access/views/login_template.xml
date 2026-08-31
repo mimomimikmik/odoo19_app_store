@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================ -->
+    <!-- TAMBAHKAN FIELD KODE SITE DI FORM LOGIN      -->
+    <!-- ============================================ -->
+    <template id="multi_branch_access.login_field" inherit_id="web.login" name="Add Site Code Field">
+        
+        <!-- Tambahkan field setelah div o_caps_lock_warning -->
+        <xpath expr="//div[hasclass('o_caps_lock_warning')]" position="after">
+            
+            <!-- Checkbox User Representatif -->
+            <div class="mb-3 form-check field-is_representative">
+                <input type="checkbox" 
+                       name="is_representative" 
+                       id="is_representative" 
+                       class="form-check-input"
+                       t-att-checked="is_representative or False"
+                       onclick="toggleSiteCodeField()"/>
+                <label for="is_representative" class="form-check-label">
+                    <strong>User Representatif</strong>
+                    <span class="text-muted small d-block">
+                        <i class="fa fa-info-circle"></i> 
+                        Centang jika Anda adalah user representatif yang harus login dengan Kode Site.
+                    </span>
+                </label>
+            </div>
+
+            <!-- Field Kode Site (Hidden by default) -->
+            <div class="mb-3 field-site_code" 
+                 id="site_code_container" 
+                 style="display: none;">
+                <label for="site_code" class="form-label">
+                    Kode Site <span class="text-danger">*</span>
+                </label>
+                <input type="text" 
+                       name="site_code" 
+                       id="site_code" 
+                       class="form-control" 
+                       placeholder="Masukkan Kode Site (contoh: 211)"
+                       t-att-value="site_code or ''"
+                       autocomplete="off"
+                       style="text-transform: uppercase; letter-spacing: 2px; font-weight: bold;"/>
+                <div class="form-text text-muted small mt-1">
+                    <i class="fa fa-info-circle"></i> 
+                    Masukkan Kode Site yang telah diberikan oleh administrator.
+                </div>
+            </div>
+
+        </xpath>
+
+        <!-- ============================================ -->
+        <!-- PERBAIKAN: HAPUS web.login_oauth             -->
+        <!-- ============================================ -->
+        <xpath expr="//t[@t-call='web.login_oauth']" position="replace"/>
+
+        <!-- Tambahkan CSS dan JavaScript di dalam form (setelah field) -->
+        <xpath expr="//form" position="inside">
+            
+            <!-- CSS untuk styling -->
+            <style>
+                .field-is_representative {
+                    padding: 8px 0;
+                    border-bottom: 1px solid #e9ecef;
+                    margin-bottom: 15px !important;
+                }
+                .field-is_representative .form-check-label {
+                    cursor: pointer;
+                }
+                .field-is_representative .form-check-input {
+                    margin-top: 5px;
+                    width: 18px;
+                    height: 18px;
+                    cursor: pointer;
+                }
+                .field-is_representative .form-check-label strong {
+                    font-size: 1rem;
+                }
+                .field-is_representative .form-check-label .text-muted {
+                    font-weight: normal;
+                    font-size: 0.85rem;
+                    margin-top: 2px;
+                }
+                #site_code_container {
+                    animation: fadeIn 0.3s ease-in-out;
+                }
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(-10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                #site_code_container .text-danger {
+                    font-weight: bold;
+                }
+            </style>
+            
+            <!-- JavaScript untuk toggle field -->
+            <script>
+                function toggleSiteCodeField() {
+                    var checkbox = document.getElementById('is_representative');
+                    var container = document.getElementById('site_code_container');
+                    var input = document.getElementById('site_code');
+                    
+                    if (checkbox &amp;&amp; checkbox.checked) {
+                        container.style.display = 'block';
+                        input.setAttribute('required', 'required');
+                        input.focus();
+                    } else {
+                        container.style.display = 'none';
+                        input.removeAttribute('required');
+                        input.value = '';
+                    }
+                }
+
+                // Jalankan saat halaman dimuat
+                document.addEventListener('DOMContentLoaded', function() {
+                    var checkbox = document.getElementById('is_representative');
+                    var container = document.getElementById('site_code_container');
+                    var input = document.getElementById('site_code');
+                    
+                    if (checkbox &amp;&amp; checkbox.checked) {
+                        container.style.display = 'block';
+                        input.setAttribute('required', 'required');
+                    }
+                });
+            </script>
+            
+        </xpath>
+    </template>
+</odoo>

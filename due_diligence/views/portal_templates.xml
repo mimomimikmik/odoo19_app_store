@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- PORTAL MY DUE DILIGENCE - Halaman Utama -->
+    <template id="portal_my_due_diligence" name="My Due Diligence Documents">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'due_diligence'"/>
+            <t t-set="breadcrumbs">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a t-attf-href="/my" class="text-500">
+                            <i class="fa fa-home"/> Home
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active">Due Diligence</li>
+                </ol>
+            </t>
+
+            <div class="container mt-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="mb-0">My Documents</h1>
+                        <small class="text-muted">Manage your due diligence documents</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                            <i class="fa fa-upload"/> Upload Document
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="card stat-card">
+                            <div class="card-body text-center">
+                                <h3 class="mb-0"><t t-esc="total_documents or 0"/></h3>
+                                <span class="text-muted">Total Documents</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card stat-card border-success">
+                            <div class="card-body text-center">
+                                <h3 class="mb-0 text-success"><t t-esc="verified_count or 0"/></h3>
+                                <span class="text-muted">Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card stat-card border-warning">
+                            <div class="card-body text-center">
+                                <h3 class="mb-0 text-warning"><t t-esc="pending_count or 0"/></h3>
+                                <span class="text-muted">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card stat-card border-danger">
+                            <div class="card-body text-center">
+                                <h3 class="mb-0 text-danger"><t t-esc="rejected_count or 0"/></h3>
+                                <span class="text-muted">Rejected</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search & Filter -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <form method="get" action="/my/due_diligence" class="d-flex gap-2">
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search documents..." 
+                                   t-att-value="search or ''"/>
+                            <button type="submit" class="btn btn-secondary">
+                                <i class="fa fa-search"/>
+                            </button>
+                            <a href="/my/due_diligence" class="btn btn-outline-secondary" t-if="search">
+                                Clear
+                            </a>
+                        </form>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="btn-group">
+                            <a t-attf-href="/my/due_diligence?sortby=create_date desc" 
+                               class="btn btn-sm btn-outline-secondary">Newest</a>
+                            <a t-attf-href="/my/due_diligence?sortby=name" 
+                               class="btn btn-sm btn-outline-secondary">Name</a>
+                            <a t-attf-href="/my/due_diligence?sortby=state" 
+                               class="btn btn-sm btn-outline-secondary">Status</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Table -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Document</th>
+                                        <th>Type</th>
+                                        <th>Number</th>
+                                        <th>Status</th>
+                                        <th>Expiry</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="not documents">
+                                        <td colspan="6" class="text-center text-muted py-4">
+                                            <i class="fa fa-file-o fa-3x d-block mb-2"/>
+                                            No documents found.
+                                            <button class="btn btn-sm btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                                                Upload your first document
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr t-foreach="documents or []" t-as="doc" t-key="doc.id">
+                                        <td>
+                                            <a t-attf-href="/my/due_diligence/{{ doc.id }}">
+                                                <t t-esc="doc.name"/>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <t t-if="doc.document_type_id">
+                                                <t t-esc="doc.document_type_id.name"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-muted">N/A</span>
+                                            </t>
+                                        </td>
+                                        <td><t t-esc="doc.document_number or '-'"/></td>
+                                        <td>
+                                            <!-- STATUS BADGE - PERBAIKAN -->
+                                            <span class="badge" t-att-class="
+                                                'bg-success' if doc.state == 'verified' else
+                                                'bg-warning' if doc.state == 'submitted' else
+                                                'bg-danger' if doc.state == 'rejected' else
+                                                'bg-secondary'
+                                            ">
+                                                <t t-esc="doc.state or 'draft'"/>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <t t-if="doc.expiry_date">
+                                                <t t-esc="doc.expiry_date"/>
+                                                <t t-if="today">
+                                                    <span t-if="doc.expiry_date &lt; today" 
+                                                          class="badge bg-danger ms-1">Expired</span>
+                                                </t>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-muted">N/A</span>
+                                            </t>
+                                        </td>
+                                        <td class="text-center">
+                                            <a t-attf-href="/my/due_diligence/{{ doc.id }}" 
+                                               class="btn btn-sm btn-info">
+                                                <i class="fa fa-eye"/>
+                                            </a>
+                                            <a t-attf-href="/my/due_diligence/download/{{ doc.id }}" 
+                                               class="btn btn-sm btn-secondary" t-if="doc.document_file">
+                                                <i class="fa fa-download"/>
+                                            </a>
+                                            <a t-attf-href="/my/due_diligence/submit/{{ doc.id }}" 
+                                               class="btn btn-sm btn-success" 
+                                               t-if="doc.state == 'draft'"
+                                               onclick="return confirm('Submit this document for verification?')">
+                                                <i class="fa fa-paper-plane"/>
+                                            </a>
+                                            <a t-attf-href="/my/due_diligence/delete/{{ doc.id }}" 
+                                               class="btn btn-sm btn-danger" 
+                                               t-if="doc.state == 'draft'"
+                                               onclick="return confirm('Delete this document?')">
+                                                <i class="fa fa-trash"/>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pager -->
+                <t t-call="portal.pager"/>
+
+                <!-- Upload Modal -->
+                <div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <form method="post" action="/my/due_diligence/upload" 
+                                  enctype="multipart/form-data">
+                                <!-- TAMBAHKAN CSRF TOKEN -->
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        <i class="fa fa-upload"/> Upload Document
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"/>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label fw-bold">Document Type *</label>
+                                            <select name="document_type_id" class="form-select" required="required">
+                                                <option value="">Select document type...</option>
+                                                <t t-foreach="document_types or []" t-as="doc_type">
+                                                    <option t-att-value="doc_type.id">
+                                                        <t t-esc="doc_type.name"/>
+                                                        <t t-if="doc_type.is_required">(Required)</t>
+                                                    </option>
+                                                </t>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label fw-bold">Document Name</label>
+                                            <input type="text" name="document_name" class="form-control" 
+                                                   placeholder="Enter document name (optional)"/>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">Document Number</label>
+                                            <input type="text" name="document_number" class="form-control" 
+                                                   placeholder="Document number (optional)"/>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">Issued By</label>
+                                            <input type="text" name="issued_by" class="form-control" 
+                                                   placeholder="Issuing authority (optional)"/>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">Issue Date</label>
+                                            <input type="date" name="issue_date" class="form-control"/>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">Expiry Date</label>
+                                            <input type="date" name="expiry_date" class="form-control"/>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label fw-bold">Document File *</label>
+                                            <input type="file" name="document_file" class="form-control" 
+                                                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required="required"/>
+                                            <small class="text-muted">Supported: PDF, JPG, PNG, DOC, DOCX</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa fa-upload"/> Upload
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Portal Document Detail - PERBAIKAN FINAL -->
+    <template id="portal_due_diligence_document" name="Due Diligence Document Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'due_diligence_document'"/>
+            <t t-set="breadcrumbs">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a t-attf-href="/my" class="text-500">
+                            <i class="fa fa-home"/> Home
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a t-attf-href="/my/due_diligence">Due Diligence</a>
+                    </li>
+                    <li class="breadcrumb-item active"><t t-esc="document.name"/></li>
+                </ol>
+            </t>
+
+            <div class="container mt-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0"><t t-esc="document.name"/></h3>
+                        <div>
+                            <span class="badge fs-6" t-att-class="
+                                'bg-success' if document.state == 'verified' else
+                                'bg-warning' if document.state == 'submitted' else
+                                'bg-danger' if document.state == 'rejected' else
+                                'bg-secondary'
+                            ">
+                                <t t-esc="document.state"/>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th>Document Type</th>
+                                        <td><t t-esc="document.document_type_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Document Number</th>
+                                        <td><t t-esc="document.document_number or '-'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <td><t t-esc="document.partner_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Required</th>
+                                        <td><t t-if="document.is_required">Yes</t><t t-else="">No</t></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Issue Date</th>
+                                        <td><t t-esc="document.issue_date or '-'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Expiry Date</th>
+                                        <!-- PERBAIKAN: Validasi lengkap -->
+                                        <td>
+                                            <t t-esc="document.expiry_date or '-'"/>
+                                            <t t-if="document.expiry_date and today">
+                                                <span t-if="document.expiry_date &lt; today" 
+                                                      class="badge bg-danger ms-2">EXPIRED</span>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Verified By</th>
+                                        <td><t t-esc="document.verified_user_id.name or '-'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Verified Date</th>
+                                        <td><t t-esc="document.verified_date or '-'"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6 text-center">
+                                <div class="border rounded p-4">
+                                    <i class="fa fa-file-pdf-o fa-5x text-muted mb-3"/>
+                                    <p><strong><t t-esc="document.filename or document.name"/></strong></p>
+                                    <a t-attf-href="/my/due_diligence/download/{{ document.id }}" 
+                                       class="btn btn-primary">
+                                        <i class="fa fa-download"/> Download
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Versions -->
+                        <div class="mt-4" t-if="versions and len(versions) > 0">
+                            <h5>Version History</h5>
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Version</th>
+                                        <th>Uploaded By</th>
+                                        <th>Date</th>
+                                        <th>Size</th>
+                                        <th>Active</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="versions" t-as="version" t-key="version.id">
+                                        <td><t t-esc="version.version_number"/></td>
+                                        <td><t t-esc="version.uploaded_by.name"/></td>
+                                        <td><t t-esc="version.uploaded_date"/></td>
+                                        <td><t t-esc="version.file_size_display"/></td>
+                                        <td>
+                                            <span t-if="version.is_active" class="badge bg-success">Active</span>
+                                        </td>
+                                        <td>
+                                            <a t-attf-href="/my/due_diligence/download_version/{{ version.id }}" 
+                                               class="btn btn-sm btn-secondary">
+                                                <i class="fa fa-download"/>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-4">
+                            <a href="/my/due_diligence" class="btn btn-secondary">
+                                <i class="fa fa-arrow-left"/> Back
+                            </a>
+                            <a t-attf-href="/my/due_diligence/submit/{{ document.id }}" 
+                               class="btn btn-success" t-if="document.state == 'draft'">
+                                <i class="fa fa-paper-plane"/> Submit for Verification
+                            </a>
+                            <a t-attf-href="/my/due_diligence/delete/{{ document.id }}" 
+                               class="btn btn-danger" t-if="document.state == 'draft'"
+                               onclick="return confirm('Delete this document?')">
+                                <i class="fa fa-trash"/> Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Public Access Info -->
+            <div t-if="is_public" class="alert alert-info mt-3">
+                <i class="fa fa-info-circle"/>
+                <strong>Public Access:</strong> 
+                You are viewing this document without logging in.
+                <span t-if="document.access_token">
+                    <br/>
+                    <small>Share this link with others: 
+                        <a t-attf-href="/my/due_diligence/{{ document.id }}?access_token={{ document.access_token }}">
+                            Share Link
+                        </a>
+                    </small>
+                </span>
+            </div>
+        </t>
+    </template>
+    
+
+    <!-- ============================================================
+         PUBLIC UPLOAD PAGE (Tanpa Login)
+    ============================================================ -->
+    <template id="public_upload_page" name="Public Upload Page">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <!-- Header -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4">📄 Document Upload</h1>
+                    <p class="lead">Please upload your documents for verification</p>
+                    <t t-if="message">
+                        <div class="alert alert-info mt-3">
+                            <t t-esc="message"/>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Customer Info -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Customer:</strong> <t t-esc="partner.name"/>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <span class="badge bg-info">
+                                    <t t-esc="upload.document_count"/> Documents Required
+                                </span>
+                                <span class="badge bg-success ms-2">
+                                    <t t-esc="upload.uploaded_count"/> Uploaded
+                                </span>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <strong>Reference:</strong> <t t-esc="upload.token[:8]"/>...
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <span class="text-muted">
+                                    Expires: <t t-esc="upload.expiry_date.strftime('%d/%m/%Y %H:%M')"/>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Form -->
+                <form method="post" t-attf-action="/due-diligence/upload/{{ upload.token }}/submit" 
+                      enctype="multipart/form-data">
+                    <!-- TAMBAHKAN CSRF TOKEN -->
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="row">
+                        <t t-foreach="upload.document_ids" t-as="doc" t-key="doc.id">
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">
+                                            <t t-esc="doc.document_type_name"/>
+                                            <span t-if="doc.is_required" class="badge bg-danger ms-2">Required</span>
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- Document Number -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Document Number</label>
+                                            <input type="text" t-att-name="'document_number_' + str(doc.id)" 
+                                                   class="form-control" placeholder="Enter document number"/>
+                                        </div>
+
+                                        <!-- Issue Date -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Issue Date</label>
+                                            <input type="date" t-att-name="'issue_date_' + str(doc.id)" 
+                                                   class="form-control"/>
+                                            <small class="text-muted">Date document was issued</small>
+                                        </div>
+                                        
+                                        <!-- Expiry Date -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Expiry Date</label>
+                                            <input type="date" t-att-name="'expiry_date_' + str(doc.id)" 
+                                                   class="form-control"/>
+                                            <small class="text-muted">
+                                                <span class="text-info">⚠️ Date when document expires (if applicable)</span>
+                                            </small>
+                                        </div>
+                                        
+                                        <!-- File Upload -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Document File *</label>
+                                            <input type="file" t-att-name="'document_file_' + str(doc.id)" 
+                                                   class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                                                   t-att-required="doc.is_required and 'required' or None"/>
+                                            <small class="text-muted">
+                                                Supported formats: PDF, JPG, PNG, DOC, DOCX (Max 10MB)
+                                            </small>
+                                            <small class="text-muted">
+                                                <t t-if="doc.document_file">✅ Uploaded: <t t-esc="doc.filename"/></t>
+                                                <t t-else=""><span class="badge bg-secondary">No file uploaded yet</span></t>
+                                            </small>
+                                        </div>
+                                        
+                                        <!-- Notes -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Notes (Optional)</label>
+                                            <input type="text" t-att-name="'notes_' + str(doc.id)" 
+                                                   class="form-control" placeholder="Additional notes"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-success btn-lg px-5">
+                            <i class="fa fa-upload"/> Upload All Documents
+                        </button>
+                        <p class="text-muted mt-2">
+                            <small>You can upload multiple documents at once. All files will be processed together.</small>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Public Upload Success -->
+    <template id="public_upload_success" name="Public Upload Success">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="text-center">
+                    <div class="display-1 text-success mb-4">
+                        <i class="fa fa-check-circle"/>
+                    </div>
+                    <h1 class="display-4">✅ Upload Successful!</h1>
+                    <p class="lead">Your documents have been uploaded successfully.</p>
+                    
+                    <div class="card mt-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h3><t t-esc="created_count"/></h3>
+                                    <span class="text-muted">Documents Created</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <h3><t t-esc="uploaded_count"/></h3>
+                                    <span class="text-muted">Files Uploaded</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <h3><t t-esc="upload.document_count"/></h3>
+                                    <span class="text-muted">Total Required</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-4">
+                        <i class="fa fa-info-circle"/>
+                        <strong>What's next?</strong>
+                        <br/>
+                        Our team will review your documents within 24 hours.
+                        You will receive a confirmation email once verification is complete.
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="/" class="btn btn-primary">
+                            <i class="fa fa-home"/> Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Public Upload Invalid -->
+    <template id="public_upload_invalid" name="Public Upload Invalid">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="text-center">
+                    <div class="display-1 text-danger mb-4">
+                        <i class="fa fa-exclamation-triangle"/>
+                    </div>
+                    <h1 class="display-4">🔒 Invalid Link</h1>
+                    <p class="lead">The link you are trying to access is invalid or has been removed.</p>
+                    <p>Please contact support for assistance.</p>
+                    <a href="/" class="btn btn-primary mt-3">
+                        <i class="fa fa-home"/> Back to Home
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Public Upload Expired -->
+    <template id="public_upload_expired" name="Public Upload Expired">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="text-center">
+                    <div class="display-1 text-warning mb-4">
+                        <i class="fa fa-clock-o"/>
+                    </div>
+                    <h1 class="display-4">⏰ Link Expired</h1>
+                    <p class="lead">This upload link has expired.</p>
+                    <p>Please request a new link from our team.</p>
+                    <a href="/" class="btn btn-primary mt-3">
+                        <i class="fa fa-home"/> Back to Home
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

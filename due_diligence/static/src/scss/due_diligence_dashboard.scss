@@ -1,0 +1,367 @@
+// ================================================================
+// DUE DILIGENCE DASHBOARD - CLEAN & MODERN
+// ================================================================
+
+.due_diligence_dashboard {
+    padding: 20px;
+    background: #f8f9fa;
+    height: 100%;
+    min-height: calc(100vh - 120px);
+    overflow-y: auto;
+    width: 100%;
+
+    // Loading
+    .dashboard_loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+        
+        i { color: #714B67; font-size: 48px; margin-bottom: 20px; }
+        p { font-size: 18px; color: #666; }
+    }
+
+    .dashboard_content {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    // ============================================================
+    // HEADER
+    // ============================================================
+    .dashboard_header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 16px 20px;
+        background: white;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        flex-wrap: wrap;
+        gap: 12px;
+
+        .header_left {
+            flex: 1;
+            min-width: 280px;
+
+            h1 {
+                font-size: 22px;
+                font-weight: 600;
+                color: #2c3e50;
+                margin: 0 0 12px 0;
+            }
+
+            .header_filters {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+
+                .filter_group {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+
+                    label {
+                        font-size: 12px;
+                        color: #666;
+                        font-weight: 500;
+                        white-space: nowrap;
+                    }
+
+                    select {
+                        padding: 4px 8px;
+                        border: 1px solid #ddd;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        background: white;
+                        outline: none;
+
+                        &:focus { border-color: #714B67; }
+                    }
+
+                    input[type="date"] {
+                        padding: 4px 8px;
+                        border: 1px solid #ddd;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        background: white;
+                        outline: none;
+
+                        &:focus { border-color: #714B67; }
+                    }
+
+                    &.search_box {
+                        position: relative;
+
+                        i {
+                            position: absolute;
+                            left: 8px;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            color: #999;
+                            font-size: 12px;
+                        }
+
+                        input {
+                            padding: 4px 8px 4px 26px;
+                            border: 1px solid #ddd;
+                            border-radius: 4px;
+                            font-size: 12px;
+                            min-width: 150px;
+                            background: white;
+                            outline: none;
+
+                            &:focus { border-color: #714B67; }
+                        }
+                    }
+                }
+            }
+        }
+
+        .dashboard_actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+
+            .btn {
+                font-size: 12px;
+                padding: 5px 12px;
+                border-radius: 4px;
+
+                i { margin-right: 4px; }
+            }
+        }
+    }
+
+    // ============================================================
+    // KPI CARDS
+    // ============================================================
+    .dashboard_kpi {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+
+        .kpi_card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+
+            &:hover { transform: translateY(-2px); }
+
+            .kpi_icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-right: 14px;
+                flex-shrink: 0;
+
+                i { font-size: 20px; color: white; }
+            }
+
+            .kpi_content {
+                flex: 1;
+                min-width: 0;
+
+                .kpi_value {
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: #2c3e50;
+                    line-height: 1.2;
+                }
+
+                .kpi_label {
+                    font-size: 12px;
+                    color: #888;
+                    margin-top: 1px;
+                }
+
+                .kpi_change {
+                    margin-top: 2px;
+                    .change_label {
+                        font-size: 11px;
+                        color: #999;
+                    }
+                }
+            }
+
+            // Color variants
+            &.card-purple { .kpi_icon { background: #714B67; } }
+            &.card-green { .kpi_icon { background: #28a745; } }
+            &.card-blue { .kpi_icon { background: #17a2b8; } }
+            &.card-red { .kpi_icon { background: #dc3545; } }
+        }
+    }
+
+    // ============================================================
+    // CHARTS
+    // ============================================================
+    .dashboard_charts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+
+        .chart_card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+
+            .chart_header {
+                padding: 12px 16px;
+                border-bottom: 1px solid #f0f0f0;
+
+                h4 {
+                    margin: 0;
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #555;
+                }
+            }
+
+            .chart_body {
+                padding: 12px;
+                min-height: 220px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+    }
+
+    // ============================================================
+    // SECTION TITLE
+    // ============================================================
+    .section_title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 16px 0 12px 0;
+    }
+
+    // ============================================================
+    // RECENT ACTIVITIES
+    // ============================================================
+    .dashboard_recent {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        overflow: hidden;
+        margin-bottom: 20px;
+
+        .recent_body {
+            padding: 12px 16px;
+            overflow-x: auto;
+
+            .table {
+                margin-bottom: 0;
+                font-size: 12px;
+                width: 100%;
+
+                thead th {
+                    border-top: none;
+                    border-bottom: 2px solid #e9ecef;
+                    color: #666;
+                    font-weight: 600;
+                    padding: 8px 10px;
+                }
+
+                tbody tr {
+                    transition: background 0.15s;
+                    &:hover { background: #f8f9fa; }
+                }
+                
+                td {
+                    padding: 8px 10px;
+                    vertical-align: middle;
+                }
+
+                .badge {
+                    padding: 3px 10px;
+                    border-radius: 10px;
+                    font-size: 10px;
+                    font-weight: 500;
+                    
+                    &.badge-success { background: #d4edda; color: #155724; }
+                    &.badge-warning { background: #fff3cd; color: #856404; }
+                    &.badge-danger { background: #f8d7da; color: #721c24; }
+                    &.badge-secondary { background: #e9ecef; color: #495057; }
+                }
+            }
+        }
+    }
+
+    // ============================================================
+    // RESPONSIVE
+    // ============================================================
+    @media (max-width: 1200px) {
+        .dashboard_kpi {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .dashboard_charts {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        padding: 12px;
+
+        .dashboard_header {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 12px 16px;
+
+            .header_left {
+                min-width: auto;
+                .header_filters {
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 6px;
+
+                    .filter_group {
+                        flex-wrap: wrap;
+                        select, input[type="date"] { flex: 1; }
+                        &.search_box input { width: 100%; min-width: unset; }
+                    }
+                }
+            }
+
+            .dashboard_actions {
+                justify-content: stretch;
+                .btn { flex: 1; text-align: center; }
+            }
+        }
+
+        .dashboard_kpi {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+
+            .kpi_card {
+                padding: 12px 14px;
+                .kpi_icon { width: 36px; height: 36px; i { font-size: 16px; } }
+                .kpi_content .kpi_value { font-size: 20px; }
+            }
+        }
+
+        .dashboard_charts {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .dashboard_kpi {
+            grid-template-columns: 1fr;
+        }
+    }
+}

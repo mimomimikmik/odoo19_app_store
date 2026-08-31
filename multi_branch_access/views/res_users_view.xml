@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_inherit_multi_branch" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.multi.branch</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <!-- Gunakan page preferences seperti referensi yang berhasil -->
+            <xpath expr="//page[@name='preferences']" position="inside">
+                <group name="other_preferences" position="inside">
+                    <group string="🏢 Multi Branch Access" name="group_multi_branch_access">
+                        <field name="is_representative" 
+                               help="Centang jika user ini adalah representatif yang harus login dengan Kode Site."/>
+                        <div class="text-muted small">
+                            <i class="fa fa-info-circle"/> 
+                            User representatif wajib mengisi Kode Site saat login.
+                            User biasa tidak perlu mengisi Kode Site.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
