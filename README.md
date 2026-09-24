@@ -226,21 +226,21 @@ task_stage_restriction/
 ['project', 'base', 'mail']
 ```
 
-🚀 Installation Guide
+## 🚀 Installation Guide
 1.	Copy the task_stage_restriction folder into addons
 2.	Restart Odoo & Update Apps List
 3.	Install Task Stage Restriction
-⚙️ Configuration
-A. Global Restriction (per user)
+## ⚙️ Configuration
+## A. Global Restriction (per user)
 1.	Open Settings → Users → Preferences
 2.	Enable 🌍 Global Stage Restriction → Restrict Task Stage
 3.	That user will not be able to move any task (except admin)
-B. Task-specific Restriction
+## B. Task-specific Restriction
 1.	Open the task form → 🔒 Access and Restriction tab
 2.	Enable Restrict Stage Movement
 3.	Select Allowed Stage Movers (users who are permitted)
 4.	If left empty → all users will be blocked
-🔐 Validation Rules
+## 🔐 Validation Rules
 Condition	Result
 Admin (base.group_system)	✅ Can move
 Task restrict_stage_movement=True, user in allowed_stage_movers	✅ Can move
@@ -248,13 +248,13 @@ Task restrict_stage_movement=True, user NOT in the list	❌ Blocked
 Task restrict_stage_movement=True, list is empty	❌ Blocked (everyone)
 User restrict_task_stage=True	❌ Blocked (global)
 ________________________________________
-🛠️ System Requirements
+## 🛠️ System Requirements
 •	Odoo 19.0 (Community or Enterprise)
 •	Python 3.10+
 •	PostgreSQL 14+
 •	Built-in modules: base, mail, project, account, portal, website
 ________________________________________
-📦 How to Install All Modules
+## 📦 How to Install All Modules
 1.	Clone / copy all folders into the addons directory:
 ```bash
 cp -r odoo19_app_store/* /path/to/odoo/addons/
@@ -281,7 +281,7 @@ c. Search for Task Stage Restriction → Install
 ```
 
 ________________________________________
-🧪 Testing
+## 🧪 Testing
 Due Diligence
 1.	Open Due Diligence → Dashboard for monitoring
 2.	Create a customer → Due Diligence tab → Start Process
@@ -297,25 +297,25 @@ Task Stage Restriction
 10.	Log in as that user → try to drag a task on the kanban
 11.	A UserError should appear
 ________________________________________
-👨‍💻 Author
+## 👨‍💻 Author
 Helmi Ananda Putra
 ________________________________________
-📄 License
+## 📄 License
 • due_diligence → OPL-1
 • project_task_access → LGPL-3
 • task_stage_restriction → LGPL-3
 ________________________________________
-📝 Changelog
+## 📝 Changelog
 v19.0.1.0
 • ✨ Initial release for Odoo 19
 • ✅ Due Diligence with dashboard, portal, public upload
 • ✅ Project Task Access restriction
 • ✅ Task Stage Restriction (global & per-task)
 ________________________________________
-🤝 Contributing
+## 🤝 Contributing
 To contribute, please open an issue or submit a pull request in this repository.
 ________________________________________
-📞 Support
+## 📞 Support
 For questions or assistance, please contact the author or open an issue in the repository.
 ```bash
 ---
