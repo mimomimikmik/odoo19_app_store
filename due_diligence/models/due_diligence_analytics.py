@@ -49,7 +49,7 @@ class DueDiligenceDocumentAnalytics(models.Model):
     avg_verification_days = fields.Float(string='Avg Verification Days')
 
     def init(self):
-        """Initialize SQL View"""
+        """Initialize SQL View - Fixed for PostgreSQL compatibility"""
         self.env.cr.execute("""
             CREATE OR REPLACE VIEW due_diligence_document_analytics AS (
                 SELECT
@@ -86,8 +86,20 @@ class DueDiligenceDocumentAnalytics(models.Model):
                     END AS draft_count,
                     EXTRACT(DAY FROM (d.verified_date - d.create_date)) AS avg_verification_days,
                     1 AS document_count,
-                    d.name AS display_name
+                    -- ✅ FIX: Gunakan CASE daripada COALESCE untuk handle tipe data berbeda
+                    CASE
+                        WHEN p.id IS NOT NULL AND dt.id IS NOT NULL THEN 
+                            p.name::text || ' - ' || dt.name::text
+                        WHEN p.id IS NOT NULL THEN 
+                            p.name::text
+                        WHEN dt.id IS NOT NULL THEN 
+                            dt.name::text
+                        ELSE 
+                            'Analytics #' || d.id::text
+                    END AS display_name
                 FROM due_diligence_document d
+                LEFT JOIN res_partner p ON d.partner_id = p.id
+                LEFT JOIN due_diligence_document_type dt ON d.document_type_id = dt.id
                 WHERE d.company_id IS NOT NULL
             )
         """)

@@ -1,6 +1,5 @@
 from . import res_company
 from . import res_partner
-from . import due_diligence_document_category
 from . import due_diligence_document_type
 from . import due_diligence_document
 from . import account_move

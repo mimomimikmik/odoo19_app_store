@@ -48,23 +48,6 @@ class DueDiligenceDocumentType(models.Model):
         compute='_compute_document_count'
     )
 
-    # === NEW FIELDS ===
-    category_id = fields.Many2one(
-        'due.diligence.document.category',
-        string='Category',
-        help='Document category for grouping'
-    )
-    category_icon = fields.Char(
-        string='Category Icon',
-        related='category_id.icon',
-        store=True
-    )
-    category_color = fields.Integer(
-        string='Category Color',
-        related='category_id.color',
-        store=True
-    )
-
     def _compute_document_count(self):
         for doc_type in self:
             doc_type.document_count = self.env['due.diligence.document'].search_count([

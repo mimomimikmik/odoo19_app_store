@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- ============================================================
-         BULK UPLOAD WIZARD - DENGAN DRAG & DROP
+         BULK UPLOAD WIZARD
     ============================================================ -->
     <record id="view_bulk_upload_wizard_form" model="ir.ui.view">
         <field name="name">bulk.upload.wizard.form</field>
@@ -9,98 +9,39 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <!-- Pilihan Upload Method -->
-                    <group>
-                        <field name="upload_method" widget="radio"/>
-                    </group>
-
-                    <!-- ZIP Method -->
-                    <div invisible="upload_method != 'zip'">
-                        <div class="alert alert-warning">
-                            <span class="fa fa-exclamation-triangle"/>
-                            <strong>Important:</strong>
-                            <ul>
-                                <li>File dalam ZIP akan diberikan ke customer sesuai <strong>urutan</strong>.</li>
-                                <li>Urutan customer = urutan file dalam ZIP.</li>
-                                <li>Jumlah file harus sama dengan jumlah customer.</li>
-                                <li>Gunakan nama file yang jelas agar tidak tertukar.</li>
-                            </ul>
-                        </div>
-
-                        <div class="alert alert-info">
-                            <span class="fa fa-info-circle"/>
-                            <strong>Bulk Upload Instructions:</strong>
-                            <ul>
-                                <li>Upload multiple documents in a <strong>ZIP file</strong>.</li>
-                                <li>Each file in the ZIP will be assigned to one customer in order.</li>
-                                <li>File names will be used as document filenames.</li>
-                                <li>Maximum ZIP file size: <strong>250 MB</strong>.</li>
-                                <li>Documents will be <strong>auto-submitted</strong> if enabled.</li>
-                            </ul>
-                        </div>
-
-                        <group>
-                            <field name="document_files" filename="filename" widget="binary"/>
-                            <field name="filename" invisible="1"/>
-                        </group>
+                    <!-- ✅ TAMBAHKAN INI: Alert Warning untuk urutan file -->
+                    <div class="alert alert-warning">
+                        <span class="fa fa-exclamation-triangle"/>
+                        <strong>Important:</strong>
+                        <ul>
+                            <li>File dalam ZIP akan diberikan ke customer sesuai <strong>urutan</strong>.</li>
+                            <li>Urutan customer = urutan file dalam ZIP.</li>
+                            <li>Jumlah file harus sama dengan jumlah customer.</li>
+                            <li>Gunakan nama file yang jelas agar tidak tertukar.</li>
+                        </ul>
                     </div>
 
-                    <!-- Multiple Files Method (Drag & Drop) - Tanpa widget custom -->
-                    <div invisible="upload_method != 'multiple'">
-                        <div class="alert alert-info">
-                            <span class="fa fa-info-circle"/>
-                            <strong>Multiple Files Upload Instructions:</strong>
-                            <ul>
-                                <li>Upload files one by one using the file upload button below.</li>
-                                <li>Each file will be assigned to one customer in order.</li>
-                                <li>Number of files must match number of customers.</li>
-                                <li>You can customize document details per file.</li>
-                                <li>You can also <strong>drag &amp; drop</strong> files from your computer.</li>
-                            </ul>
-                        </div>
-
-                        <!-- Upload button untuk menambah file -->
-                        <div style="margin: 10px 0;">
-                            <button class="btn btn-primary" id="add_file_btn" type="button">
-                                <span class="fa fa-plus"/> Add File
-                            </button>
-                            <span style="margin-left: 10px; font-size: 12px; color: #6c757d;">
-                                Or drag &amp; drop files into the list below
-                            </span>
-                        </div>
-
-                        <!-- List of uploaded files dengan widget binary bawaan -->
-                        <field name="file_ids" nolabel="1" class="drag-drop-list">
-                            <list editable="bottom" create="true">
-                                <field name="sequence" widget="handle"/>
-                                <field name="filename" readonly="1" 
-                                       attrs="{'required': [('file_data', '!=', False)]}"/>
-                                <field name="file_data" filename="filename" widget="binary" 
-                                       attrs="{'required': [('filename', '!=', False)]}"/>
-                                <field name="file_size_display" readonly="1"/>
-                                <field name="document_number" placeholder="Document #"/>
-                                <field name="issue_date" placeholder="Issue Date"/>
-                                <field name="expiry_date" placeholder="Expiry Date"/>
-                                <field name="issued_by" placeholder="Issued By" optional="hide"/>
-                                <field name="notes" placeholder="Notes" optional="hide"/>
-                            </list>
-                        </field>
-
-                        <!-- Summary -->
-                        <group string="File Summary" style="margin-top: 12px;">
-                            <field name="total_files"/>
-                            <field name="uploaded_count"/>
-                        </group>
+                    <!-- Alert Info - Tetap ada -->
+                    <div class="alert alert-info">
+                        <span class="fa fa-info-circle"/>
+                        <!-- Upload multiple documents in a ZIP file. Each file in the ZIP will be assigned to one customer.
+                        File names will be used as document filenames. -->
+                        <strong>Bulk Upload Instructions:</strong>
+                        <ul>
+                            <li>Upload multiple documents in a <strong>ZIP file</strong>.</li>
+                            <li>Each file in the ZIP will be assigned to one customer in order.</li>
+                            <li>File names will be used as document filenames.</li>
+                            <li>Maximum ZIP file size: <strong>250 MB</strong>.</li>
+                            <li>Documents will be <strong>auto-submitted</strong> if enabled.</li>
+                            <li>Customers with status <strong>"Not Started"</strong> will be automatically moved to <strong>"In Progress"</strong>.</li>
+                        </ul>
                     </div>
-
-                    <!-- Common Fields -->
                     <group>
                         <field name="partner_ids" widget="many2many_tags" placeholder="Select customers..."/>
                         <field name="document_type_id" options="{'no_create': True}"/>
                         <field name="is_required"/>
                         <field name="auto_submit"/>
                     </group>
-
                     <group string="Document Details (Optional)">
                         <field name="document_number"/>
                         <field name="issue_date"/>
@@ -108,12 +49,14 @@
                         <field name="issued_by"/>
                         <field name="notes"/>
                     </group>
-
+                    <group string="Upload">
+                        <field name="document_files" filename="filename" widget="binary"/>
+                        <field name="filename" invisible="1"/>
+                    </group>
                     <group string="Summary">
                         <field name="total_customers"/>
                         <field name="total_documents"/>
                     </group>
-
                     <footer>
                         <button name="action_upload"
                                 string="Upload Documents"

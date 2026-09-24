@@ -4,20 +4,21 @@
     'category': 'Sales',
     'summary': 'Manage customer document verification and compliance workflow',
     'description': """
-        Due Diligence Management
-        =========================
-        Manage customer document verification, monitor due diligence status, 
-        and control invoice creation through a structured compliance workflow.
-        
-        Key Features:
-        - Document Type Management
-        - Document Verification
-        - Due Diligence Tracking
-        - Invoice Approval Control
-        - Dashboard Monitoring 📊
-        - Version Control
-        - Portal Integration 🌐
-        - Analytics & Reporting 📈
+Due Diligence Management
+=========================
+Manage customer document verification, monitor due diligence status, 
+and control invoice creation through a structured compliance workflow.
+
+Features:
+---------
+* Document Type Management
+* Document Verification
+* Due Diligence Tracking
+* Invoice Approval Control
+* Dashboard Monitoring 📊
+* Version Control
+* Portal Integration 🌐
+* Analytics & Reporting 📈
     """,
     'author': 'Helmi Ananda Putra',
     'website': '~',
@@ -30,7 +31,6 @@
         'views/due_diligence_dashboard_views.xml',
         'views/res_company_views.xml',
         'views/res_partner_views.xml',
-        'views/due_diligence_category_views.xml',
         'views/due_diligence_document_type_views.xml',
         'views/due_diligence_document_views.xml',
         'views/account_move_views.xml',
@@ -45,14 +45,12 @@
     'installable': True,
     'application': True,
     'auto_install': False,
-    'license': 'LGPL-3',
+    'license': 'OPL-1',
     'assets': {
         'web.assets_backend': [
             'due_diligence/static/src/js/due_diligence_dashboard.js',
             'due_diligence/static/src/js/due_diligence_analytics.js',
-            'due_diligence/static/src/js/drag_drop_upload.js',
             'due_diligence/static/src/scss/due_diligence_dashboard.scss',
-            'due_diligence/static/src/scss/drag_drop_upload.scss',
             'due_diligence/static/src/xml/due_diligence_dashboard.xml',
         ],
     },

@@ -149,24 +149,6 @@ class DueDiligenceDocument(models.Model):
         help='Token for public access without login'
     )
 
-    # === NEW FIELDS ===
-    category_id = fields.Many2one(
-        'due.diligence.document.category',
-        string='Category',
-        related='document_type_id.category_id',
-        store=True
-    )
-    category_icon = fields.Char(
-        string='Category Icon',
-        related='document_type_id.category_icon',
-        store=True
-    )
-    category_color = fields.Integer(
-        string='Category Color',
-        related='document_type_id.category_color',
-        store=True
-    )
-
     @api.constrains('expiry_date')
     def _check_expiry_date(self):
         """Validate that document is not expired"""
@@ -290,10 +272,17 @@ class DueDiligenceDocument(models.Model):
             active_version.write({
                 'is_active': True,
             })
-
-        # ✅ PERBAIKAN: Hitung ulang status partner
+        
+        # Check if all required documents are verified for the partner
         partner = self.partner_id
-        self._update_partner_due_diligence_status(partner)
+        required_docs = partner.due_diligence_document_ids.filtered(lambda d: d.is_required)
+        all_verified = all(doc.verified for doc in required_docs)
+        
+        if all_verified and required_docs:
+            partner.due_diligence_status = 'completed'
+            partner.due_diligence_completed = True
+            partner.due_diligence_date = fields.Date.today()
+            partner.due_diligence_user_id = self.env.user.id
 
     def action_reject(self):
         """Reject the document - ONLY MANAGER"""
@@ -302,50 +291,26 @@ class DueDiligenceDocument(models.Model):
             'verified': False,
             'state': 'rejected'
         })
-        
-        # ✅ PERBAIKAN: Hitung ulang status partner
         partner = self.partner_id
-        self._update_partner_due_diligence_status(partner)
+        partner.due_diligence_status = 'rejected'
+        partner.due_diligence_completed = False
 
-    def _update_partner_due_diligence_status(self, partner):
-        """Update partner due diligence status based on all documents"""
-        all_docs = partner.due_diligence_document_ids
-        required_docs = all_docs.filtered(lambda d: d.is_required)
-        
-        # Jika tidak ada required documents
-        if not required_docs:
-            partner.due_diligence_status = 'not_started'
-            partner.due_diligence_completed = False
-            return
-        
-        # Cek status dokumen
-        verified_docs = required_docs.filtered(lambda d: d.verified)
-        rejected_docs = required_docs.filtered(lambda d: d.state == 'rejected')
-        submitted_docs = required_docs.filtered(lambda d: d.state == 'submitted')
-        draft_docs = required_docs.filtered(lambda d: d.state == 'draft')
-        
-        # Logika penentuan status:
-        if all(d.verified for d in required_docs):
-            # Semua required documents terverifikasi
-            partner.due_diligence_status = 'completed'
-            partner.due_diligence_completed = True
-            partner.due_diligence_date = fields.Date.today()
-            partner.due_diligence_user_id = self.env.user.id
-        elif rejected_docs:
-            # Ada dokumen yang ditolak
-            partner.due_diligence_status = 'rejected'
-            partner.due_diligence_completed = False
-        elif submitted_docs or verified_docs:
-            # Ada yang sudah di-submit atau terverifikasi
-            partner.due_diligence_status = 'in_progress'
-            partner.due_diligence_completed = False
-        elif draft_docs:
-            # Hanya draft
-            partner.due_diligence_status = 'in_progress'
-            partner.due_diligence_completed = False
-        else:
-            partner.due_diligence_status = 'not_started'
-            partner.due_diligence_completed = False
+    # OVERRIDE action_submit untuk create version
+    # def action_submit(self):
+    #     """Submit the document for review - ANY USER"""
+    #     self.ensure_one()
+
+    #     # Cek apakah user punya akses submit (user atau manager)
+    #     if not (self.env.user.has_group('due_diligence.group_due_diligence_user') or 
+    #             self.env.user.has_group('due_diligence.group_due_diligence_manager')):
+    #         raise UserError(_('You do not have permission to submit documents.'))
+
+    #     # Create version before submit if file exists
+    #     if self.document_file and self.state == 'draft':
+    #         version_note = self.version_note or f'Version {self.version_number + 1 if self.version_count > 0 else 1}'
+    #         self._create_version_from_current(version_note)
+
+    #     self.state = 'submitted'
 
     def action_submit(self):
         """Submit the document for review"""

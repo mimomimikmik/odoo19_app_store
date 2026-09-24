@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PIVOT VIEW -->
+    <record id="view_due_diligence_document_analytics_pivot" model="ir.ui.view">
+        <field name="name">due.diligence.document.analytics.pivot</field>
+        <field name="model">due.diligence.document.analytics</field>
+        <field name="arch" type="xml">
+            <pivot string="Due Diligence Analytics" sample="1">
+                <field name="document_type_id" type="row"/>
+                <field name="state" type="row"/>
+                <field name="document_count" type="measure" operator="sum"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- GRAPH VIEW -->
+    <record id="view_due_diligence_document_analytics_graph" model="ir.ui.view">
+        <field name="name">due.diligence.document.analytics.graph</field>
+        <field name="model">due.diligence.document.analytics</field>
+        <field name="arch" type="xml">
+            <graph string="Due Diligence Analytics" type="bar" sample="1">
+                <field name="document_type_id" type="row"/>
+                <field name="document_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_due_diligence_analytics" model="ir.actions.act_window">
+        <field name="name">Due Diligence Analytics</field>
+        <field name="res_model">due.diligence.document.analytics</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                📊 Due Diligence Analytics
+            </p>
+        </field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_due_diligence_analytics"
+              name="Analytics"
+              parent="menu_due_diligence_root"
+              sequence="30"
+              action="action_due_diligence_analytics"
+              groups="due_diligence.group_due_diligence_manager"/>
+</odoo>
